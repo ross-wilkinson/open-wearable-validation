@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithStudy } from '../test/renderWithStudy.tsx';
 import ProtocolStudioLandingPage from './ProtocolStudioLandingPage.tsx';
+import { REFERENCE_CATALOG_LISTED } from '../config/features.ts';
 
 describe('ProtocolStudioLandingPage', () => {
   it('renders hero title, eyebrow, and quick stats', () => {
@@ -19,9 +20,11 @@ describe('ProtocolStudioLandingPage', () => {
   it('renders all protocol tool cards as fully clickable tiles linking to individual calculators', () => {
     renderWithStudy(<ProtocolStudioLandingPage />);
 
-    expect(
-      screen.getByRole('heading', { level: 3, name: /reference standard selector/i }),
-    ).toBeInTheDocument();
+    if (REFERENCE_CATALOG_LISTED) {
+      expect(
+        screen.getByRole('heading', { level: 3, name: /reference standard selector/i }),
+      ).toBeInTheDocument();
+    }
     expect(
       screen.getByRole('heading', { level: 3, name: /sample size for agreement/i }),
     ).toBeInTheDocument();
@@ -38,8 +41,13 @@ describe('ProtocolStudioLandingPage', () => {
       screen.getByRole('heading', { level: 3, name: /study timeline monte carlo/i }),
     ).toBeInTheDocument();
 
-    const referenceLink = screen.getByRole('link', { name: /reference standard selector/i });
-    expect(referenceLink).toHaveAttribute('href', '/reference-devices');
+    if (REFERENCE_CATALOG_LISTED) {
+      const referenceLink = screen.getByRole('link', { name: /reference standard selector/i });
+      expect(referenceLink).toHaveAttribute('href', '/reference-devices');
+    } else {
+      expect(screen.queryByRole('link', { name: /reference standard selector/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /^reference devices$/i })).not.toBeInTheDocument();
+    }
 
     const agreementLink = screen.getByRole('link', { name: /sample size for agreement/i });
     expect(agreementLink).toHaveAttribute('href', '/agreement');

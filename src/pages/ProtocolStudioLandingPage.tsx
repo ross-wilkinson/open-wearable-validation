@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useStudy } from '../app/study/StudyContext.tsx';
 import NextSteps from '../app/study/NextSteps.tsx';
+import { REFERENCE_CATALOG_LISTED } from '../config/features.ts';
 
 interface ToolOverviewCard {
   to: string;
@@ -31,7 +32,7 @@ interface ToolOverviewCard {
   icon: typeof Scale;
 }
 
-const PROTOCOL_TOOLS: ToolOverviewCard[] = [
+const ALL_PROTOCOL_TOOLS: ToolOverviewCard[] = [
   {
     to: '/reference-devices',
     number: '00',
@@ -105,6 +106,10 @@ const PROTOCOL_TOOLS: ToolOverviewCard[] = [
     icon: Calendar,
   },
 ];
+
+const PROTOCOL_TOOLS = ALL_PROTOCOL_TOOLS.filter(
+  (t) => REFERENCE_CATALOG_LISTED || t.category !== 'comparators',
+);
 
 const PRESETS = [
   { name: 'Optical Heart Rate (PPG)', n: 42, sd: 2.5, unit: 'bpm', measurand: 'HR' },
@@ -328,8 +333,10 @@ export default function ProtocolStudioLandingPage() {
 
             <nav className="space-y-1" aria-label="Engine Category Filters">
               {[
-                { id: 'all', label: 'All Engines (6)', count: 6 },
-                { id: 'comparators', label: '00 Reference Comparators', count: 1 },
+                { id: 'all', label: `All Engines (${PROTOCOL_TOOLS.length})`, count: PROTOCOL_TOOLS.length },
+                ...(REFERENCE_CATALOG_LISTED
+                  ? [{ id: 'comparators', label: '00 Reference Comparators', count: 1 }]
+                  : []),
                 { id: 'sample-size', label: '01 Sample Size & Sweeps', count: 2 },
                 { id: 'variance', label: '02 Clustering & ANOVA', count: 1 },
                 { id: 'equity', label: '03 Demographic Equity', count: 1 },
@@ -703,6 +710,7 @@ export default function ProtocolStudioLandingPage() {
                 </div>
               </div>
 
+              {REFERENCE_CATALOG_LISTED && (
               <Link
                 to="/protocol/reference-devices"
                 className="inline-flex items-center gap-1.5 shrink-0 rounded-xl border border-hairline dark:border-[#27272a] bg-plane dark:bg-[#121318] px-4 py-2 font-mono text-xs font-semibold text-ink hover:border-zinc-500 transition-colors"
@@ -710,6 +718,7 @@ export default function ProtocolStudioLandingPage() {
                 <Database size={13} className="text-sky-400" />
                 <span>Reference Devices</span>
               </Link>
+              )}
             </div>
           </section>
 

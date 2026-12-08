@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App.tsx';
+import { REFERENCE_CATALOG_LISTED, REFERENCE_CATALOG_PATHS } from '../config/features.ts';
 
 describe('App shell', () => {
   it('renders the home page at the default route', () => {
@@ -22,11 +23,23 @@ describe('App shell', () => {
       'The Validation Academy: Learn wearable validation hands-on',
       'Execute agreement analyses in Python',
       'Ground your protocol in population data',
-      'Evaluate clinical reference standards',
+      ...(REFERENCE_CATALOG_LISTED ? ['Evaluate clinical reference standards'] : []),
     ];
     for (const title of tileHeadings) {
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
     }
+  });
+
+  it('keeps unlisted Reference Device Catalog routes off the site', () => {
+    if (REFERENCE_CATALOG_LISTED) return;
+    for (const path of REFERENCE_CATALOG_PATHS) {
+      window.history.pushState({}, '', path);
+      const { unmount } = render(<App />);
+      expect(window.location.pathname).toBe('/');
+      expect(screen.queryByRole('link', { name: /reference device catalog/i })).not.toBeInTheDocument();
+      unmount();
+    }
+    window.history.pushState({}, '', '/');
   });
 
   it('displays links to Health Data Catalog and agreekit', () => {

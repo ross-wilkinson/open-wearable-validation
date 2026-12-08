@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { REFERENCE_CATALOG_LISTED } from '../config/features.ts';
 import { StudyProvider } from './study/StudyContext.tsx';
 import ScrollToTop from '../components/layout/ScrollToTop.tsx';
 import NavBar from '../components/layout/NavBar.tsx';
@@ -53,9 +54,9 @@ export default function App() {
           <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/reference-device-catalog" element={<ReferenceDeviceCatalogLandingPage />} />
-              <Route path="/reference-devices" element={<ReferenceDevicesPage />} />
-              <Route path="/protocol/reference-devices" element={<ReferenceDevicesPage />} />
+              <Route path="/reference-device-catalog" element={REFERENCE_CATALOG_LISTED ? <ReferenceDeviceCatalogLandingPage /> : <Navigate to="/" replace />} />
+              <Route path="/reference-devices" element={REFERENCE_CATALOG_LISTED ? <ReferenceDevicesPage /> : <Navigate to="/" replace />} />
+              <Route path="/protocol/reference-devices" element={REFERENCE_CATALOG_LISTED ? <ReferenceDevicesPage /> : <Navigate to="/" replace />} />
               <Route path="/agreement" element={<AgreementPage />} />
               <Route path="/repeated-measures" element={<RepeatedMeasuresPage />} />
               <Route path="/precision" element={<PrecisionPage />} />

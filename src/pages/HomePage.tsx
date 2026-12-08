@@ -8,6 +8,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { AgreekitLogo } from '../components/brand/AgreekitLogo.tsx';
+import { REFERENCE_CATALOG_LISTED } from '../config/features.ts';
 
 const HERO_EDGE_FADE_MASK: React.CSSProperties = {
   maskImage: 'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
@@ -1000,6 +1001,7 @@ export default function HomePage() {
           ROW 07 (LEFT FOREGROUND COPY / RIGHT TALL METALLIC PILLARS): REFERENCE
           Theme Color: EMERALD (Toned-Down Emerald Focal Glow)
           ===================================================================== */}
+      {REFERENCE_CATALOG_LISTED && (
       <Link
         to="/reference-device-catalog"
         className="group relative flex flex-col lg:flex-row lg:items-center justify-between border-b border-hairline dark:border-[#27272a] py-12 lg:py-0 lg:h-[320px] min-h-[320px] overflow-hidden"
@@ -1053,6 +1055,7 @@ export default function HomePage() {
           </div>
         </div>
       </Link>
+      )}
     </div>
   );
 }

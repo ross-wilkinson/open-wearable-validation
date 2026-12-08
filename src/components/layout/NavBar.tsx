@@ -12,9 +12,10 @@ import { useStudy } from '../../app/study/StudyContext.tsx';
 import ThemeToggle from './ThemeToggle.tsx';
 import { OpenWearableValidationLogo } from '../brand/OpenWearableValidationLogo.tsx';
 import { BRAND_CONFIG } from '../../config/brand.ts';
+import { REFERENCE_CATALOG_LISTED } from '../../config/features.ts';
 
 const DESIGN_PATHS = [
-  '/reference-devices',
+  ...(REFERENCE_CATALOG_LISTED ? ['/reference-devices'] : []),
   '/agreement',
   '/repeated-measures',
   '/precision',
@@ -460,6 +461,7 @@ export default function NavBar() {
                       CDC NHANES &amp; SCIN population distributions
                     </div>
                   </NavLink>
+                  {REFERENCE_CATALOG_LISTED && (
                   <NavLink
                     to="/reference-device-catalog"
                     role="menuitem"
@@ -477,6 +479,7 @@ export default function NavBar() {
                       Clinical gold/silver standards &amp; 510(k) predicates
                     </div>
                   </NavLink>
+                  )}
                 </div>
               </div>
             )}
@@ -752,6 +755,7 @@ export default function NavBar() {
                     <span>Health Data Catalog Hub</span>
                   </NavLink>
                 </li>
+                {REFERENCE_CATALOG_LISTED && (
                 <li>
                   <NavLink
                     to="/reference-device-catalog"
@@ -767,6 +771,7 @@ export default function NavBar() {
                     <span>Reference Device Catalog</span>
                   </NavLink>
                 </li>
+                )}
                 <li>
                   <a
                     href="https://ross-wilkinson.github.io/health-data-distributions/"

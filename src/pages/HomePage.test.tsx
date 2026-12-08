@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithStudy } from '../test/renderWithStudy.tsx';
 import HomePage from './HomePage.tsx';
+import { REFERENCE_CATALOG_LISTED } from '../config/features.ts';
 
 describe('HomePage Portal', () => {
   it('renders hero title, exact subtitle, Academy CTA, and borderless raw PPG vs ECG traces', () => {
@@ -64,12 +65,20 @@ describe('HomePage Portal', () => {
         title: 'Ground your protocol in population data',
         destination: '/health-data-distributions',
       },
-      {
-        eyebrow: 'REFERENCE DEVICE CATALOG',
-        title: 'Evaluate clinical reference standards',
-        destination: '/reference-device-catalog',
-      },
+      ...(REFERENCE_CATALOG_LISTED
+        ? [
+            {
+              eyebrow: 'REFERENCE DEVICE CATALOG',
+              title: 'Evaluate clinical reference standards',
+              destination: '/reference-device-catalog',
+            },
+          ]
+        : []),
     ];
+
+    if (!REFERENCE_CATALOG_LISTED) {
+      expect(screen.queryByText('REFERENCE DEVICE CATALOG')).not.toBeInTheDocument();
+    }
 
     for (const tile of tiles) {
       expect(screen.getByText(tile.eyebrow)).toBeInTheDocument();
@@ -100,6 +109,6 @@ describe('HomePage Portal', () => {
     const { container } = renderWithStudy(<HomePage />);
 
     const verticalSlots = container.querySelectorAll('a.lg\\:h-\\[320px\\]');
-    expect(verticalSlots.length).toBe(7);
+    expect(verticalSlots.length).toBe(REFERENCE_CATALOG_LISTED ? 7 : 6);
   });
 });

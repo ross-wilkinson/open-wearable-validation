@@ -1,3 +1,5 @@
+import { REFERENCE_CATALOG_LISTED, REFERENCE_CATALOG_PATHS } from '../config/features.ts';
+
 /**
  * One list of routes, consumed by both the nav bar and the home page's module
  * cards. Keeping it here means a new module can never appear in one place and
@@ -32,7 +34,7 @@ export interface ModuleRoute {
   inNav: boolean;
 }
 
-export const MODULE_ROUTES: ModuleRoute[] = [
+const ALL_MODULE_ROUTES: ModuleRoute[] = [
   {
     path: '/reference-devices',
     label: 'Reference standards',
@@ -125,6 +127,11 @@ export const MODULE_ROUTES: ModuleRoute[] = [
   },
 ];
 
+const isListed = (path: string) =>
+  REFERENCE_CATALOG_LISTED || !(REFERENCE_CATALOG_PATHS as readonly string[]).includes(path);
+
+export const MODULE_ROUTES: ModuleRoute[] = ALL_MODULE_ROUTES.filter((r) => isListed(r.path));
+
 export const EXPLAINER_ROUTES: ModuleRoute[] = [
   {
     path: '/explainers/rmse-mae',
@@ -187,7 +194,7 @@ export interface PlatformPillar {
   workspaces?: string[];
 }
 
-export const PLATFORM_PILLARS: PlatformPillar[] = [
+const ALL_PLATFORM_PILLARS: PlatformPillar[] = [
   {
     id: 'validation-academy',
     number: 1,
@@ -230,6 +237,8 @@ export const PLATFORM_PILLARS: PlatformPillar[] = [
     path: '/reference-device-catalog',
   },
 ];
+
+export const PLATFORM_PILLARS: PlatformPillar[] = ALL_PLATFORM_PILLARS.filter((p) => isListed(p.path));
 
 export interface AcademyStudio {
   id: string;
