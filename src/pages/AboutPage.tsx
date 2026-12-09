@@ -646,6 +646,74 @@ export default function AboutPage() {
           },
         ]}
       />
+      {/* Other Projects */}
+      <section aria-labelledby="other-projects-heading" className="space-y-4 border-t border-hairline pt-8">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            More from Ross Wilkinson
+          </p>
+          <h2 id="other-projects-heading" className="mt-1 text-2xl font-bold tracking-tight text-ink">
+            Other projects
+          </h2>
+          <p className="mt-1.5 text-sm text-ink-secondary">
+            Explore more interactive tools from the{' '}
+            <a
+              href="https://ross-wilkinson.github.io/"
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-series-1 hover:underline"
+            >
+              portfolio
+            </a>
+            .
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            {
+              name: 'Cadence-Lock Explorer',
+              desc: '40 runs comparing wrist heart rate, Polar H10, and cadence.',
+              url: 'https://ross-wilkinson.github.io/cadence-lock-investigator/',
+            },
+            {
+              name: 'Tour de France Simulator',
+              desc: '126 stages across 2022–2027 start lists by rider archetype.',
+              url: 'https://ross-wilkinson.github.io/cycling-sim/#/tour',
+            },
+            {
+              name: 'HYROX Conditioning Method',
+              desc: 'HRR zones, 38-min Norwegian 4×4, and station medal standards.',
+              url: 'https://ross-wilkinson.github.io/hyrox-method/',
+            },
+            {
+              name: 'Field Physiology Labs',
+              desc: 'Six study-abroad wearable labs across three equipment budgets.',
+              url: 'https://ross-wilkinson.github.io/field-physiology-labs/',
+            },
+            {
+              name: 'Commodity Risk Report',
+              desc: 'Empirical tail-risk checks across nine commodity futures.',
+              url: 'https://ross-wilkinson.github.io/commodity-risk-report/',
+            },
+          ].map((proj) => (
+            <a
+              key={proj.name}
+              href={proj.url}
+              target="_blank"
+              rel="noreferrer"
+              className="group rounded-xl border border-hairline bg-surface p-4 transition-colors hover:border-series-1"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-ink group-hover:text-series-1">
+                  {proj.name}
+                </span>
+                <ExternalLink size={13} className="shrink-0 text-ink-muted" aria-hidden />
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{proj.desc}</p>
+            </a>
+          ))}
+        </div>
+      </section>
     </article>
   );
 }
