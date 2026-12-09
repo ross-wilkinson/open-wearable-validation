@@ -65,16 +65,16 @@ describe('App shell', () => {
     render(<App />);
 
     // Starts on 'system', which is represented by the *absence* of the
-    // attribute rather than a value.
+    // attribute rather than a value. On a light OS, the first click goes to dark.
     expect(document.documentElement).not.toHaveAttribute('data-theme');
 
-    await user.click(screen.getByRole('button', { name: /theme: follow system/i }));
-    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
-
-    await user.click(screen.getByRole('button', { name: /theme: light/i }));
+    await user.click(screen.getByRole('button', { name: /switch to dark theme/i }));
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
 
-    await user.click(screen.getByRole('button', { name: /theme: dark/i }));
+    await user.click(screen.getByRole('button', { name: /switch to light theme/i }));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+
+    await user.click(screen.getByRole('button', { name: /switch to system theme/i }));
     expect(document.documentElement).not.toHaveAttribute('data-theme');
   });
 });

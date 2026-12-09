@@ -44,11 +44,22 @@ export function useTheme() {
   const isDark =
     choice === 'dark' ? true : choice === 'light' ? false : systemPrefersDark;
 
-  const cycle = useCallback(() => {
-    setChoice((current) =>
-      current === 'system' ? 'light' : current === 'light' ? 'dark' : 'system',
-    );
-  }, []);
+  const nextChoice: ThemeChoice =
+    choice === 'system'
+      ? systemPrefersDark
+        ? 'light'
+        : 'dark'
+      : choice === 'dark'
+        ? systemPrefersDark
+          ? 'system'
+          : 'light'
+        : systemPrefersDark
+          ? 'dark'
+          : 'system';
 
-  return { choice, isDark, setChoice, cycle };
+  const cycle = useCallback(() => {
+    setChoice(nextChoice);
+  }, [nextChoice]);
+
+  return { choice, nextChoice, isDark, setChoice, cycle };
 }
