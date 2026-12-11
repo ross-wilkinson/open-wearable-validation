@@ -3,6 +3,7 @@ import {
   calculateReferenceNoiseImpact,
   calculateStudyConsumableBudget,
   filterDevices,
+  getDefaultComparatorDevice,
   getDevicesForDomain,
   getDomainById,
 } from './referenceDevicesModel.ts';
@@ -92,6 +93,16 @@ describe('reference catalog consistency', () => {
     const fallback = getDomainById('invalid_id');
     expect(fallback).toBeDefined();
     expect(fallback.id).toBe('hr');
+  });
+
+  it('always selects a verified gold-standard comparator as the default for every domain', () => {
+    for (const domain of FEATURE_DOMAINS) {
+      const def = getDefaultComparatorDevice(domain.id);
+      expect(def).toBeDefined();
+      expect(def?.tier).toBe('gold');
+    }
+    expect(getDefaultComparatorDevice('spo2')?.id).toBe('radiometer-abl90-flex');
+    expect(getDefaultComparatorDevice('hr')?.id).toBe('ge-seer-1000');
   });
 
   it('verifies every device has valid regulatory and operational profiles', () => {

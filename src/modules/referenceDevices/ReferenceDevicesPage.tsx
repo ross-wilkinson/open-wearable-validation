@@ -42,6 +42,7 @@ import {
   evaluateProtocolFit,
   filterDevices,
   FORM_FACTOR_LABELS,
+  getDefaultComparatorDevice,
   getDevicesForDomain,
   getDomainById,
   OFFLOAD_MECHANISM_LABELS,
@@ -107,10 +108,12 @@ export default function ReferenceDevicesPage() {
   );
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
 
-  // Noise & Sample Size Simulator Controls
+  // Noise & Sample Size Simulator Controls — always default to verified Gold-standard comparator
   const [baseN, setBaseN] = useState<number>(() => study.n ?? 60);
   const [expectedDutSd, setExpectedDutSd] = useState<number>(() => study.measurementSd ?? 1.5);
-  const [selectedRefDeviceId, setSelectedRefDeviceId] = useState<string>('masimo-radical-7');
+  const [selectedRefDeviceId, setSelectedRefDeviceId] = useState<string>(
+    () => getDefaultComparatorDevice(validDomain)?.id ?? '',
+  );
 
   const domain = useMemo(() => getDomainById(selectedDomainId), [selectedDomainId]);
   const domainDevices = useMemo(() => getDevicesForDomain(selectedDomainId), [selectedDomainId]);
@@ -145,13 +148,12 @@ export default function ReferenceDevicesPage() {
     setSelectedDomainId(newDomainId);
     setSearchParams({ domain: newDomainId }, { replace: true });
 
-    // Update active reference device for the newly selected domain
-    const devices = getDevicesForDomain(newDomainId);
-    const silver = devices.find((d) => d.tier === 'silver') ?? devices[0];
-    if (silver) {
-      setSelectedRefDeviceId(silver.id);
-      if (silver.measurementSd != null && silver.measurementSd > 0) {
-        setExpectedDutSd(Number((silver.measurementSd * 1.5).toFixed(2)));
+    // Always default active reference comparator to the domain's verified Gold-standard device
+    const defaultComparator = getDefaultComparatorDevice(newDomainId);
+    if (defaultComparator) {
+      setSelectedRefDeviceId(defaultComparator.id);
+      if (defaultComparator.measurementSd != null && defaultComparator.measurementSd > 0) {
+        setExpectedDutSd(Number((defaultComparator.measurementSd * 1.5).toFixed(2)));
       }
     }
   };
@@ -175,33 +177,38 @@ export default function ReferenceDevicesPage() {
   const selectedRefDevice = useMemo(() => {
     return (
       domainDevices.find((d) => d.id === selectedRefDeviceId) ??
-      domainDevices.find((d) => d.tier === 'silver') ??
+      domainDevices.find((d) => d.tier === 'gold') ??
       domainDevices[0]
     );
   }, [domainDevices, selectedRefDeviceId]);
 
+  const isVerifiedComparator = selectedRefDevice?.tier === 'gold';
+  const effectiveRefSd = isVerifiedComparator ? (selectedRefDevice?.measurementSd ?? 0) : 0;
+
   // Statistical inflation calculation
   const noiseImpact = useMemo(() => {
-    const refSd = selectedRefDevice?.measurementSd ?? 0;
-    return calculateReferenceNoiseImpact(baseN, expectedDutSd, refSd);
-  }, [baseN, expectedDutSd, selectedRefDevice]);
+    return calculateReferenceNoiseImpact(baseN, expectedDutSd, effectiveRefSd);
+  }, [baseN, expectedDutSd, effectiveRefSd]);
 
-  // Consumables calculation
+  // Consumables calculation (only for verified Gold comparators)
   const consumableBudget = useMemo(() => {
-    const cost = selectedRefDevice ? selectedRefDevice.economics.perSubjectConsumableCost : 0;
+    const cost =
+      isVerifiedComparator && selectedRefDevice
+        ? selectedRefDevice.economics.perSubjectConsumableCost
+        : 0;
     return calculateStudyConsumableBudget(noiseImpact.adjustedN, cost);
-  }, [noiseImpact.adjustedN, selectedRefDevice]);
+  }, [noiseImpact.adjustedN, isVerifiedComparator, selectedRefDevice]);
 
   // Variance breakdown percentages
   const varianceBreakdown = useMemo(() => {
     const dutVar = Math.pow(expectedDutSd, 2);
-    const refVar = Math.pow(selectedRefDevice?.measurementSd ?? 0, 2);
+    const refVar = Math.pow(effectiveRefSd, 2);
     const totalVar = dutVar + refVar;
     if (totalVar <= 0) return { dutPct: 100, refPct: 0 };
     const dutPct = Math.round((dutVar / totalVar) * 100);
     const refPct = 100 - dutPct;
     return { dutPct, refPct, dutVar, refVar, totalVar };
-  }, [expectedDutSd, selectedRefDevice]);
+  }, [expectedDutSd, effectiveRefSd]);
 
   const handleApplyToPlan = () => {
     updateStudy({
@@ -315,10 +322,13 @@ export default function ReferenceDevicesPage() {
               value={selectedRefDeviceId}
               options={domainDevices.map((d) => ({
                 value: d.id,
-                label: `[${d.tier.toUpperCase()}] ${d.name}`,
+                label:
+                  d.tier === 'gold'
+                    ? `[GOLD] ${d.name}`
+                    : `[${d.tier.toUpperCase()} — Unverified] ${d.name}`,
               }))}
               onChange={(val) => setSelectedRefDeviceId(val)}
-              hint="Select the comparator to calculate variance inflation."
+              hint="Defaults to verified Gold standard; Silver/Bronze values await primary audit."
             />
 
             <NumberField
@@ -367,40 +377,58 @@ export default function ReferenceDevicesPage() {
 
             {/* Sizing Impact Metrics */}
             <div className="rounded-xl border border-hairline bg-surface p-3 space-y-2 text-xs">
-              <div className="flex justify-between items-center text-ink-secondary">
+              <div className="flex justify-between items-baseline gap-2 text-ink-secondary">
                 <span>Reference Noise (σ_REF):</span>
-                <span className="font-mono font-semibold text-ink">
-                  {selectedRefDevice?.measurementSd != null
-                    ? `± ${selectedRefDevice.measurementSd} ${domain.primaryUnit}`
-                    : 'Not established'}
+                <span
+                  className={`font-mono font-semibold text-right whitespace-nowrap shrink-0 ${
+                    isVerifiedComparator && selectedRefDevice?.measurementSd != null
+                      ? 'text-ink'
+                      : 'text-ink-muted'
+                  }`}
+                >
+                  {!isVerifiedComparator
+                    ? 'Verification in progress'
+                    : selectedRefDevice?.measurementSd != null
+                      ? `± ${selectedRefDevice.measurementSd} ${domain.primaryUnit}`
+                      : 'Not established'}
                 </span>
               </div>
-              {selectedRefDevice?.measurementSd == null && (
-                <p className="text-[10px] text-amber-700 dark:text-amber-300 leading-snug">
-                  σ_REF not yet established in primary sources; sizer assumes baseline σ_REF = 0.
+              {isVerifiedComparator && selectedRefDevice?.measurementSd == null && (
+                <p className="text-[10px] text-ink-muted leading-snug">
+                  Not established (assumed ≈ 0 for gold-standard reference) — 0 added noise penalty.
                 </p>
               )}
-              <div className="flex justify-between items-center text-ink-secondary">
+              {!isVerifiedComparator && selectedRefDevice && (
+                <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[10px] text-amber-800 dark:text-amber-300 leading-snug">
+                  Unverified {selectedRefDevice.tier.toUpperCase()} comparator: noise floor &amp; consumables are under
+                  audit (baseline σ_REF = 0 assumed until verified).
+                </p>
+              )}
+              <div className="flex justify-between items-baseline gap-2 text-ink-secondary">
                 <span>Combined Diff SD (σ_diff):</span>
-                <span className="font-mono font-bold text-series-1">
+                <span className="font-mono font-bold text-series-1 whitespace-nowrap shrink-0">
                   ± {noiseImpact.totalDiffSd.toFixed(2)} {domain.primaryUnit}
                 </span>
               </div>
-              <div className="flex justify-between items-center text-ink-secondary">
+              <div className="flex justify-between items-baseline gap-2 text-ink-secondary">
                 <span>Variance Multiplier:</span>
-                <span className="font-mono font-bold text-ink">
+                <span className="font-mono font-bold text-ink whitespace-nowrap shrink-0">
                   × {noiseImpact.sampleSizeMultiplier.toFixed(2)}
                 </span>
               </div>
-              <div className="border-t border-hairline pt-2 flex justify-between items-center">
+              <div className="border-t border-hairline pt-2 flex justify-between items-baseline gap-2">
                 <span className="font-bold text-ink">Adjusted Required n:</span>
-                <div className="text-right">
+                <div className="text-right shrink-0">
                   <span className="font-mono text-sm font-extrabold text-series-1">
                     {noiseImpact.adjustedN}
                   </span>
-                  {noiseImpact.penaltySubjects > 0 && (
+                  {noiseImpact.penaltySubjects > 0 ? (
                     <span className="block text-[10px] text-amber-600 dark:text-amber-400 font-semibold">
                       (+{noiseImpact.penaltySubjects} subjects penalty)
+                    </span>
+                  ) : (
+                    <span className="block text-[10px] text-ink-muted font-medium">
+                      (0 added noise penalty)
                     </span>
                   )}
                 </div>
@@ -432,18 +460,33 @@ export default function ReferenceDevicesPage() {
 
           {/* Consumable Budget Card */}
           <div className="rounded-2xl border border-hairline bg-surface p-4 space-y-2 text-xs">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-ink flex items-center gap-1.5">
                 <DollarSign size={14} className="text-emerald-600 dark:text-emerald-400" />
                 Consumables Estimate
               </span>
-              <span className="font-mono font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">
-                ${consumableBudget.totalConsumableCostUsd.toLocaleString()}
-              </span>
+              {isVerifiedComparator ? (
+                <span className="font-mono font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">
+                  ${consumableBudget.totalConsumableCostUsd.toLocaleString()}
+                </span>
+              ) : (
+                <span className="text-[11px] font-medium text-ink-muted">
+                  Verification in progress
+                </span>
+              )}
             </div>
             <p className="text-[11px] text-ink-muted leading-relaxed">
-              Based on ${selectedRefDevice?.economics.perSubjectConsumableCost.toFixed(2)}/subject across{' '}
-              {consumableBudget.totalKitsNeeded} kits ({noiseImpact.adjustedN} subjects + 15% attrition buffer).
+              {isVerifiedComparator ? (
+                <>
+                  Based on ${selectedRefDevice?.economics.perSubjectConsumableCost.toFixed(2)}/subject across{' '}
+                  {consumableBudget.totalKitsNeeded} kits ({noiseImpact.adjustedN} subjects + 15% attrition buffer).
+                </>
+              ) : (
+                <>
+                  Per-subject consumable pricing for unverified Silver &amp; Bronze comparators is hidden until
+                  primary-source audit sign-off.
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -865,36 +908,52 @@ export default function ReferenceDevicesPage() {
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between">
-                          <span className="text-ink-muted flex items-center gap-1">
-                            <Cpu size={13} className="text-blue-600 dark:text-blue-400" /> Pipeline:
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-ink-muted inline-flex items-center gap-1 shrink-0">
+                            <Cpu size={13} className="text-blue-600 dark:text-blue-400 self-center shrink-0" />
+                            <span>Pipeline:</span>
                           </span>
-                          <span className="font-medium text-[11px] text-ink flex items-center gap-1">
+                          <span className="font-medium text-[11px] text-ink text-right min-w-0 leading-snug">
                             <span className="font-mono font-bold text-series-1">{device.dataPipeline.easeScore}/5</span>
                             <span className="text-[10px] text-ink-muted">
-                              ({device.dataPipeline.fileFormats[0]})
+                              {' · '}
+                              {device.dataPipeline.fileFormats[0]}
                             </span>
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between">
-                          <span className="text-ink-muted flex items-center gap-1">
-                            <Scale size={13} className="text-emerald-600 dark:text-emerald-400" /> Noise Floor:
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-ink-muted inline-flex items-center gap-1 shrink-0">
+                            <Scale size={13} className="text-emerald-600 dark:text-emerald-400 self-center shrink-0" />
+                            <span>Noise Floor:</span>
                           </span>
-                          <span className="font-mono text-[11px] font-bold text-ink">
-                            {device.measurementSd != null
-                              ? `± ${device.measurementSd} ${domain.primaryUnit}`
-                              : 'Not established'}
-                          </span>
+                          {device.tier === 'gold' ? (
+                            <span className="font-mono text-[11px] font-bold text-ink text-right">
+                              {device.measurementSd != null
+                                ? `± ${device.measurementSd} ${domain.primaryUnit}`
+                                : 'Not established'}
+                            </span>
+                          ) : (
+                            <span className="text-[11px] font-medium text-ink-muted text-right">
+                              Verification in progress
+                            </span>
+                          )}
                         </div>
 
-                        <div className="flex items-center justify-between">
-                          <span className="text-ink-muted flex items-center gap-1">
-                            <DollarSign size={13} className="text-amber-600 dark:text-amber-400" /> Consumable:
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-ink-muted inline-flex items-center gap-1 shrink-0">
+                            <DollarSign size={13} className="text-amber-600 dark:text-amber-400 self-center shrink-0" />
+                            <span>Consumable:</span>
                           </span>
-                          <span className="font-mono text-[11px] font-semibold text-ink">
-                            ${device.economics.perSubjectConsumableCost.toFixed(2)} / pt
-                          </span>
+                          {device.tier === 'gold' ? (
+                            <span className="font-mono text-[11px] font-semibold text-ink text-right">
+                              ${device.economics.perSubjectConsumableCost.toFixed(2)} / pt
+                            </span>
+                          ) : (
+                            <span className="text-[11px] font-medium text-ink-muted text-right">
+                              Verification in progress
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1062,10 +1121,16 @@ export default function ReferenceDevicesPage() {
                     <td className="p-3.5 font-semibold text-ink bg-plane/20">CapEx &amp; Consumables</td>
                     {displayedDevices.map((d) => (
                       <td key={d.id} className="p-3.5 space-y-1">
-                        <div className="font-mono text-ink font-semibold">{d.economics.capexRange}</div>
-                        <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                          ${d.economics.perSubjectConsumableCost.toFixed(2)} / subject
-                        </div>
+                        {d.tier === 'gold' ? (
+                          <>
+                            <div className="font-mono text-ink font-semibold">{d.economics.capexRange}</div>
+                            <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                              ${d.economics.perSubjectConsumableCost.toFixed(2)} / subject
+                            </div>
+                          </>
+                        ) : (
+                          <div className="text-[11px] text-ink-muted">Verification in progress</div>
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -1074,11 +1139,15 @@ export default function ReferenceDevicesPage() {
                     <td className="p-3.5 font-semibold text-ink bg-plane/20">Reference Noise Floor</td>
                     {displayedDevices.map((d) => (
                       <td key={d.id} className="p-3.5">
-                        <span className="font-mono font-bold text-ink">
-                          {d.measurementSd != null
-                            ? `± ${d.measurementSd} ${domain.primaryUnit}`
-                            : 'Not established'}
-                        </span>
+                        {d.tier === 'gold' ? (
+                          <span className="font-mono font-bold text-ink">
+                            {d.measurementSd != null
+                              ? `± ${d.measurementSd} ${domain.primaryUnit}`
+                              : 'Not established'}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-ink-muted">Verification in progress</span>
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -1388,9 +1457,15 @@ export default function ReferenceDevicesPage() {
                   </p>
                   <div className="flex items-center justify-between">
                     <strong className="text-ink">Consumables per Subject:</strong>{' '}
-                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      ${activeDossierDevice.economics.perSubjectConsumableCost.toFixed(2)}
-                    </span>
+                    {activeDossierDevice.tier === 'gold' ? (
+                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        ${activeDossierDevice.economics.perSubjectConsumableCost.toFixed(2)}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-medium text-ink-muted">
+                        Verification in progress
+                      </span>
+                    )}
                   </div>
                   <p>
                     <strong className="text-ink">Required Items:</strong>{' '}
@@ -1598,13 +1673,19 @@ export default function ReferenceDevicesPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-hairline pt-4">
               <span className="text-xs text-ink-muted">
                 Reference SD:{' '}
-                <strong className="font-mono text-ink">
-                  {activeDossierDevice.measurementSd != null
-                    ? `± ${activeDossierDevice.measurementSd} ${domain.primaryUnit}`
-                    : 'Not established'}
-                </strong>
-                {activeDossierDevice.repeatabilityLimit != null && (
-                  <> (Repeatability Limit: {activeDossierDevice.repeatabilityLimit} {domain.primaryUnit})</>
+                {activeDossierDevice.tier === 'gold' ? (
+                  <>
+                    <strong className="font-mono text-ink">
+                      {activeDossierDevice.measurementSd != null
+                        ? `± ${activeDossierDevice.measurementSd} ${domain.primaryUnit}`
+                        : 'Not established'}
+                    </strong>
+                    {activeDossierDevice.repeatabilityLimit != null && (
+                      <> (Repeatability Limit: {activeDossierDevice.repeatabilityLimit} {domain.primaryUnit})</>
+                    )}
+                  </>
+                ) : (
+                  <span className="font-medium text-ink-muted">Verification in progress</span>
                 )}
               </span>
               <button

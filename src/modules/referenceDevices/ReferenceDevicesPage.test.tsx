@@ -21,8 +21,46 @@ describe('ReferenceDevicesPage', () => {
     expect(
       screen.getByRole('heading', { name: /Masimo Radical-7 with SET/i }),
     ).toBeInTheDocument();
-    // Unverified Silver 510(k) numbers must remain hidden
+    // Unverified Silver 510(k) numbers and unverified noise/consumables must remain hidden
     expect(screen.queryByText(/K170564/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/± 0\.95 %/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$18\.00 \/ pt/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/± 1\.65 %/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$0\.25 \/ pt/)).not.toBeInTheDocument();
+  });
+
+  it('defaults Active Reference Comparator to the verified Gold standard on load and domain switch', () => {
+    renderWithStudy(<ReferenceDevicesPage />);
+
+    const comparatorSelect = screen.getByLabelText(/active reference comparator/i) as HTMLSelectElement;
+    expect(comparatorSelect.value).toBe('radiometer-abl90-flex');
+
+    // Dropdown labels distinguish verified Gold vs unverified Silver/Bronze
+    expect(
+      screen.getByRole('option', { name: /\[GOLD\] Radiometer ABL90 FLEX CO-Oximeter/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('option', { name: /\[SILVER — Unverified\] Masimo Radical-7 with SET/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('option', { name: /\[BRONZE — Unverified\] Nonin Onyx Vantage 9590/i }),
+    ).toBeInTheDocument();
+
+    // Handles Gold measurementSd === null cleanly with 0 added noise penalty
+    expect(
+      screen.getByText(/Not established \(assumed ≈ 0 for gold-standard reference\)/i),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/0 added noise penalty/i).length).toBeGreaterThan(0);
+
+    // Switching to Heart Rate & HRV switches active comparator to Gold GE SEER 1000
+    fireEvent.click(screen.getByRole('button', { name: /heart rate & hrv/i }));
+    expect(comparatorSelect.value).toBe('ge-seer-1000');
+
+    // Selecting an unverified Silver option warns clearly and does not expose unverified SD/cost
+    fireEvent.change(comparatorSelect, { target: { value: 'bittium-faros-180' } });
+    expect(screen.getByText(/Unverified SILVER comparator/i)).toBeInTheDocument();
+    expect(screen.queryByText(/± 0\.35 bpm/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$1\.80/)).not.toBeInTheDocument();
   });
 
   it('displays Not established for unverified Gold noise floor and hides Silver 510(k) in dossier modal', () => {

@@ -210,6 +210,15 @@ export function getDevicesForDomain(domainId: FeatureDomainId): ReferenceDevice[
 }
 
 /**
+ * Returns the default reference comparator for a domain, always preferring
+ * the verified Gold-standard device over unverified Silver/Bronze comparators.
+ */
+export function getDefaultComparatorDevice(domainId: FeatureDomainId): ReferenceDevice | undefined {
+  const devices = getDevicesForDomain(domainId);
+  return devices.find((d) => d.tier === 'gold') ?? devices[0];
+}
+
+/**
  * Filters reference devices by domain and optional tier.
  */
 export function filterDevices(
