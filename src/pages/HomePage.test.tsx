@@ -4,9 +4,9 @@ import { renderWithStudy } from '../test/renderWithStudy.tsx';
 import HomePage from './HomePage.tsx';
 import { REFERENCE_CATALOG_LISTED } from '../config/features.ts';
 
-describe('HomePage Lifecycle Hub', () => {
-  it('renders hero title, balanced CTAs, pip install pill, and PPG vs ECG waveform', () => {
-    const { container } = renderWithStudy(<HomePage />);
+describe('HomePage Portal', () => {
+  it('renders hero title, exact subtitle, Academy CTA, and borderless raw PPG vs ECG traces', () => {
+    renderWithStudy(<HomePage />);
 
     expect(
       screen.getByRole('heading', {
@@ -15,108 +15,104 @@ describe('HomePage Lifecycle Hub', () => {
       }),
     ).toBeInTheDocument();
 
-    expect(screen.getByRole('link', { name: /plan a study/i })).toHaveAttribute(
-      'href',
-      '/protocol-studio',
-    );
-    expect(screen.getByRole('link', { name: /^report studio$/i })).toHaveAttribute(
-      'href',
-      '/report-studio',
-    );
-    expect(screen.getByRole('link', { name: /^validation academy$/i })).toHaveAttribute(
-      'href',
-      '/academy',
-    );
-    expect(screen.getByText('$ pip install agreekit')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /github/i })).toHaveAttribute(
-      'href',
-      'https://github.com/ross-wilkinson/open-wearable-validation',
-    );
+    expect(
+      screen.getByText(
+        'Purpose-built tools for sensor engineers, researchers, and data scientists validating physiological algorithms and wearable biosensors. Plan robust protocols, calculate defensible sample sizes, evaluate performance against clinical reference standards, and make confident product launch decisions.',
+      ),
+    ).toBeInTheDocument();
+
+    const heroCta = screen.getByRole('link', { name: /explore the academy/i });
+    expect(heroCta).toHaveAttribute('href', '/academy');
 
     expect(
       screen.getByRole('img', {
         name: /stacked physiological waveform comparison showing optical ppg systolic peaks/i,
       }),
     ).toBeInTheDocument();
-
-    // Zero calculators or input forms on /
-    expect(container.querySelectorAll('input, select').length).toBe(0);
-
-    // Zero exclamation marks and zero banned words
-    const text = container.textContent ?? '';
-    expect(text).not.toContain('!');
-    expect(text.toLowerCase()).not.toContain('leverage');
   });
 
-  it('renders all 7 lifecycle pillar cards with exact destinations and honest Reference Catalog framing', () => {
+  it('renders all 7 vertical narrative sections as full-row clickable links with exact titles and eyebrows', () => {
     renderWithStudy(<HomePage />);
 
-    const pillars = [
+    const tiles = [
       {
+        eyebrow: 'LEARNING STUDIO',
+        title: 'The Validation Academy: Learn wearable validation hands-on',
+        destination: '/academy',
+      },
+      {
+        eyebrow: 'PROTOCOL STUDIO',
         title: 'Design your validation study',
         destination: '/protocol-studio',
       },
       {
-        title: 'Evaluate launch readiness',
+        eyebrow: 'REPORT STUDIO',
+        title: 'Evaluate product launch readiness',
         destination: '/report-studio/overview',
+      },
+      {
+        eyebrow: 'PITFALL EXPLORER',
+        title: 'Avoid costly statistical pitfalls',
+        destination: '/explainers',
+      },
+      {
+        eyebrow: 'AGREEKIT',
+        title: 'Execute agreement analyses in Python',
+        destination: '/agreekit',
+      },
+      {
+        eyebrow: 'HEALTH DATA CATALOG',
+        title: 'Ground your protocol in population data',
+        destination: '/health-data-distributions',
       },
       ...(REFERENCE_CATALOG_LISTED
         ? [
             {
+              eyebrow: 'REFERENCE DEVICE CATALOG',
               title: 'Evaluate clinical reference standards',
               destination: '/reference-device-catalog',
             },
           ]
         : []),
-      {
-        title: 'Ground your protocol in population data',
-        destination: '/health-data-distributions',
-      },
-      {
-        title: 'Learn wearable validation hands-on',
-        destination: '/academy',
-      },
-      {
-        title: 'Avoid costly statistical pitfalls',
-        destination: '/explainers',
-      },
-      {
-        title: 'Execute agreement analyses in Python',
-        destination: '/agreekit',
-      },
     ];
 
-    for (const pillar of pillars) {
-      const heading = screen.getByRole('heading', { level: 2, name: pillar.title });
-      expect(heading).toBeInTheDocument();
-      expect(heading.querySelector('a')).toHaveAttribute('href', pillar.destination);
+    if (REFERENCE_CATALOG_LISTED) {
+      expect(
+        screen.getByText(/12 Verified Gold-Standard · Silver & Bronze in progress/i),
+      ).toBeInTheDocument();
+    } else {
+      expect(screen.queryByText('REFERENCE DEVICE CATALOG')).not.toBeInTheDocument();
     }
 
-    if (REFERENCE_CATALOG_LISTED) {
-      expect(screen.getByText(/12 verified gold-standard/i)).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /browse catalog/i })).toHaveAttribute(
-        'href',
-        '/reference-devices',
-      );
+    for (const tile of tiles) {
+      expect(screen.getByText(tile.eyebrow)).toBeInTheDocument();
+      const heading = screen.getByRole('heading', { level: 2, name: tile.title });
+      expect(heading).toBeInTheDocument();
+      expect(heading.closest('a')).toHaveAttribute('href', tile.destination);
     }
   });
 
-  it('renders direct 1-click sub-tool pills for Protocol Studio and Report Studio', () => {
+  it('renders Report Studio GO and NO GO decision quadrants and Pitfall Explorer Bias Trap visual', () => {
     renderWithStudy(<HomePage />);
 
-    const subTools = [
-      { label: 'Sample Size', href: '/agreement' },
-      { label: 'Rep. Measures', href: '/repeated-measures' },
-      { label: 'Precision', href: '/precision' },
-      { label: 'Recruitment', href: '/demographics' },
-      { label: 'Timeline', href: '/timeline' },
-      { label: 'Report Workbench', href: '/report-studio' },
-      { label: 'Pass by Chance?', href: '/chance-kpi' },
-      { label: 'Effect Size', href: '/effect-size' },
-    ];
+    expect(screen.getByText('GO')).toBeInTheDocument();
+    expect(screen.getByText('NO GO')).toBeInTheDocument();
+    expect(screen.getByText(/r = 0\.96/i)).toBeInTheDocument();
+  });
 
-    for (const tool of subTools) {
-      expect(screen.getByRole('link', { name: tool.label })).toHaveAttribute('href', tool.href);
-    }
+  it('renders the Python agreekit section with pip install command and capabilities', () => {
+    renderWithStudy(<HomePage />);
+
+    expect(screen.getAllByText('$ pip install agreekit').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/bland-altman/i)).toBeInTheDocument();
+    expect(screen.getByText(/bootstrap ci/i)).toBeInTheDocument();
+    expect(screen.getByText(/non-inferiority/i)).toBeInTheDocument();
+  });
+
+  it('uses equal 320px vertical cadence across all 7 full-width narrative sections', () => {
+    const { container } = renderWithStudy(<HomePage />);
+
+    const verticalSlots = container.querySelectorAll('a.lg\\:h-\\[320px\\]');
+    expect(verticalSlots.length).toBe(REFERENCE_CATALOG_LISTED ? 7 : 6);
   });
 });

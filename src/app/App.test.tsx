@@ -18,9 +18,9 @@ describe('App shell', () => {
     render(<App />);
     const tileHeadings = [
       'Design your validation study',
-      'Evaluate launch readiness',
+      'Evaluate product launch readiness',
       'Avoid costly statistical pitfalls',
-      'Learn wearable validation hands-on',
+      'The Validation Academy: Learn wearable validation hands-on',
       'Execute agreement analyses in Python',
       'Ground your protocol in population data',
       ...(REFERENCE_CATALOG_LISTED ? ['Evaluate clinical reference standards'] : []),
