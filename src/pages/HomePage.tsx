@@ -237,7 +237,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto max-w-3xl text-sm sm:text-base leading-relaxed text-ink-secondary">
-            Purpose-built tools for sensor engineers, researchers, and data scientists validating physiological algorithms and wearable biosensors. Plan robust protocols, calculate defensible sample sizes, evaluate performance against clinical reference standards, and make confident product launch decisions.
+            Good wearable validation starts with good decisions. These free tools help your team plan the study, spend wisely and report what you find.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">

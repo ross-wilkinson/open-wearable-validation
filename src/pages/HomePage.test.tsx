@@ -17,7 +17,7 @@ describe('HomePage Portal', () => {
 
     expect(
       screen.getByText(
-        'Purpose-built tools for sensor engineers, researchers, and data scientists validating physiological algorithms and wearable biosensors. Plan robust protocols, calculate defensible sample sizes, evaluate performance against clinical reference standards, and make confident product launch decisions.',
+        'Good wearable validation starts with good decisions. These free tools help your team plan the study, spend wisely and report what you find.',
       ),
     ).toBeInTheDocument();
 
