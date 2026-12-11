@@ -2,8 +2,19 @@
 
 /* Dark mode is driven by an explicit `data-theme` stamp on <html>, with the OS
    preference as the fallback. Tailwind v4 needs to be told what "dark:" means
-   when it isn't the default `prefers-color-scheme` strategy. */
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+   when it isn't the default `prefers-color-scheme` strategy. The variant must
+   match the token rules below in both cases: on 'system' (no stamp) an OS set
+   to dark gets the dark tokens, so it must get the `dark:` utilities too. */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
 
 /* ---------------------------------------------------------------------------
    Design tokens.
@@ -144,7 +155,10 @@ body {
   box-shadow: 0 0 0 1px rgba(11, 11, 11, 0.22), 0 12px 28px -6px rgba(0, 0, 0, 0.08);
 }
 
-:root[data-theme='dark'] .hairline-card-interactive:hover,
+:root[data-theme='dark'] .hairline-card-interactive:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+}
+
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme='light'])) .hairline-card-interactive:hover {
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 12px 28px -6px rgba(0, 0, 0, 0.45);
