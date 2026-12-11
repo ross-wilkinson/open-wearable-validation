@@ -17,7 +17,7 @@ describe('HomePage Portal', () => {
 
     expect(
       screen.getByText(
-        'Good wearable validation starts with good decisions. These free tools help your team plan the study, spend wisely and report what you find.',
+        'Good wearable validation starts with good decisions. These free tools help your team plan the study, spend wisely, and report what you find.',
       ),
     ).toBeInTheDocument();
 

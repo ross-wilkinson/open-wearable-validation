@@ -237,7 +237,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto max-w-3xl text-sm sm:text-base leading-relaxed text-ink-secondary">
-            Good wearable validation starts with good decisions. These free tools help your team plan the study, spend wisely and report what you find.
+            Good wearable validation starts with good decisions. These free tools help your team plan the study, spend wisely, and report what you find.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
