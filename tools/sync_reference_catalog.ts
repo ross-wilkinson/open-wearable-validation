@@ -58,8 +58,8 @@ for (const device of REFERENCE_DEVICES) {
   evidenceMd += `\n`;
 
   evidenceMd += `## 2. Statistical Noise Floor & Repeatability\n\n`;
-  evidenceMd += `- **Reference Standard Deviation (σ_REF):** ± ${device.measurementSd} ${domain?.primaryUnit ?? ''}\n`;
-  evidenceMd += `- **Repeatability Limit (2.77 × σ_REF):** ${device.repeatabilityLimit} ${domain?.primaryUnit ?? ''}\n`;
+  evidenceMd += `- **Reference Standard Deviation (σ_REF):** ${device.measurementSd != null ? `± ${device.measurementSd} ${domain?.primaryUnit ?? ''}` : 'Not established'}\n`;
+  evidenceMd += `- **Repeatability Limit (2.77 × σ_REF):** ${device.repeatabilityLimit != null ? `${device.repeatabilityLimit} ${domain?.primaryUnit ?? ''}` : 'Not established'}\n`;
   if (si?.measurementSdSource) {
     evidenceMd += `- **Noise Floor Derivation Source:** ${si.measurementSdSource}\n`;
   }
@@ -166,7 +166,7 @@ for (const dom of FEATURE_DOMAINS) {
     const si = dev.studyInstrument;
     const tierBadge = dev.tier === 'gold' ? '🥇 Gold' : dev.tier === 'silver' ? '🥈 Silver' : '🥉 Bronze';
     const reg = dev.regulatory.clearanceNumber ? `${dev.regulatory.clearancePathway} (${dev.regulatory.clearanceNumber})` : dev.regulatory.clearancePathway;
-    const sd = `± ${dev.measurementSd} ${dom.primaryUnit}`;
+    const sd = dev.measurementSd != null ? `± ${dev.measurementSd} ${dom.primaryUnit}` : 'Not established';
     const batt = si?.typicalBatteryLife ?? 'Standard';
     const gran = si?.dataGranularity ?? 'Standard';
     const lock = si?.firmwareLockSupported ? '✓ Lockable' : '⚠ OTA';

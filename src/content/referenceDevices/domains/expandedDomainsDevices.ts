@@ -16,15 +16,12 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
       'Clinical gold standard for resting 12-lead ECG morphology, PR/QRS/QTc intervals, and cardiologist rhythm adjudication in FDA 510(k) / De Novo wearable arrhythmia validation studies.',
     regulatory: {
       clearancePathway: '510(k)',
-      clearanceNumber: 'K052925',
+      clearanceNumber: 'K110266',
       productCode: 'DPS',
       regulationNumber: '21 CFR 870.2340',
       predicateChain: 'GE Medical Systems MAC 5000 Resting ECG Analysis System',
       consensusStandards: ['IEC 60601-2-25', 'ANSI/AAMI EC11', 'ANSI/AAMI EC57'],
-      reportedClearanceResults: [
-        { metric: 'Sampling & Bandwidth', value: '500–1000 Hz (0.05–150 Hz)', context: 'Simultaneous 12-lead diagnostic acquisition' },
-        { metric: 'AFib Classification Specificity', value: '> 99.0%', context: 'Marquette 12SL + blinded cardiologist over-read' },
-      ],
+      reportedClearanceResults: [],
     },
     dataPipeline: {
       fileFormats: ['FDA HL7 aECG XML', 'GE MUSE XML', 'DICOM ECG', 'CSV'],
@@ -68,8 +65,8 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     fieldGotchas: [
       'Limb electrode placement on the torso (Mason-Likar) alters Lead I amplitude relative to distal wrist placement; place RA/LA electrodes near the wrists when benchmarking wrist Lead I wearables.',
     ],
-    measurementSd: 0.02,
-    repeatabilityLimit: 0.06,
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'benchtop_clinical',
       typicalBatteryLife: 'AC line powered with 3-hour internal backup battery',
@@ -108,7 +105,8 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
           reportedResult: 'Establishes 0.05–150 Hz bandwidth and >=500 Hz digital sampling benchmarks.',
         },
       ],
-      measurementSdSource: 'Repeatability SD (0.02 binary rhythm classification error / cardiologist kappa > 0.96) from ANSI/AAMI EC57 benchmarks.',
+      measurementSdSource:
+        'Not established. The previous value could not be traced to a primary source and was deleted (gold verification, 2026-12-07). For a classification domain the floor should be a sourced reference misclassification rate, such as cardiologist over-read agreement.',
       reviewStatus: 'draft',
     },
   },
@@ -177,8 +175,8 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     fieldGotchas: [
       'Heavy sweating during the first 24 hours before hydrocolloid adhesive cures can cause premature patch detachment.',
     ],
-    measurementSd: 0.05,
-    repeatabilityLimit: 0.14,
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'adhesive_patch',
       typicalBatteryLife: '14 days continuous single-use battery',
@@ -341,9 +339,9 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
   // =========================================================================
   {
     id: 'ysi-2300-stat-plus',
-    name: 'YSI 2300 STAT Plus / YSI 2900D Laboratory Glucose Analyzer',
+    name: 'YSI 2300 STAT Plus Laboratory Glucose Analyzer',
     vendor: 'YSI Inc. (Xylem)',
-    model: '2300 STAT Plus / 2900D Biochemistry Analyzer',
+    model: '2300 STAT Plus',
     domainId: 'glucose',
     tier: 'gold',
     tagline: 'Immobilized glucose oxidase venous plasma analyzer; the FDA iCGM MARD reference standard',
@@ -351,15 +349,14 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
       'Benchtop amperometric enzyme-electrode analyzer measuring venous plasma glucose with <2% CV; mandated comparator in FDA 21 CFR 862.1355 iCGM pivotal clamp trials.',
     regulatory: {
       clearancePathway: '510(k)',
-      clearanceNumber: 'K933508',
+      clearanceNumber: 'K913806',
       productCode: 'CGA',
       regulationNumber: '21 CFR 862.1345',
       predicateChain: 'YSI Model 23A / 2300 Glucose Oxidase Clinical Reference Analyzer',
       consensusStandards: ['CLSI POCT12-A3', '21 CFR 862.1355 (FDA iCGM Special Controls)'],
-      reportedClearanceResults: [
-        { metric: 'Analytical Precision (CV)', value: '< 1.8%', context: 'Duplicate venous plasma assays across 20–500 mg/dL' },
-        { metric: 'Linearity Range', value: '0 – 900 mg/dL', context: 'NIST-traceable aqueous dextrose calibration standards' },
-      ],
+      reportedClearanceResults: [],
+      clearanceNote:
+        'Cleared 1991-10-02 as "YSI Model 2300 STAT Plus". The original 2300 STAT is K891480. No 2900D clearance was found; the YSI 2900C is K210933.',
     },
     dataPipeline: {
       fileFormats: ['CSV', 'ASCII Serial Log', 'LIS HL7'],
@@ -404,8 +401,8 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     fieldGotchas: [
       'Failure to centrifuge whole blood to plasma within 5 minutes allows erythrocyte glycolysis to artificially lower glucose by 5–7 mg/dL per hour.',
     ],
-    measurementSd: 1.6,
-    repeatabilityLimit: 4.43,
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'benchtop_clinical',
       typicalBatteryLife: 'AC laboratory benchtop power',
@@ -431,17 +428,18 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
       },
       validationCitations: [
         {
-          authors: 'Bailey et al.',
+          authors: 'Bailey TS, Chang A, Christiansen M',
           year: 2015,
           title: 'Clinical Accuracy of a Continuous Glucose Monitoring System With an Advanced Algorithm',
           journal: 'J Diabetes Sci Technol',
-          doiOrPmid: '10.1177/1932296814567899',
+          doiOrPmid: '10.1177/1932296814559746',
           sampleSize: 'n = 72 adults with T1D/T2D',
           protocolContext: 'In-clinic venous blood sampling every 15 minutes analyzed on YSI 2300 STAT Plus',
-          reportedResult: 'Established the standard venous YSI reference protocol for sub-9% MARD CGM clearances.',
+          reportedResult: 'A Dexcom G4 accuracy study that uses the YSI as its reference method. It reports no YSI precision.',
         },
       ],
-      measurementSdSource: 'Repeatability SD (1.6 mg/dL at 100 mg/dL plasma glucose) from YSI 2300/2900 duplicate clinical assay specifications.',
+      measurementSdSource:
+        'Not established. The previous value could not be traced to a primary source and was deleted (gold verification, 2026-12-07). Replace with the precision specification in the YSI 2300 operator manual once it is cited.',
       reviewStatus: 'draft',
     },
   },
@@ -679,16 +677,13 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     summary:
       'The definitive clinical gold standard for determining exact ovulation day (follicular rupture) and luteal phase sufficiency, distinguishing true ovulation from luteinized unruptured follicles (LUF).',
     regulatory: {
-      clearancePathway: '510(k)',
-      clearanceNumber: 'K181629',
-      productCode: 'IYO',
-      regulationNumber: '21 CFR 892.1560',
+      clearancePathway: 'Reference protocol',
+      productCode: 'None (composite protocol)',
       predicateChain: 'Diagnostic Ultrasound System + IVD Chemiluminescent LH/Progesterone Immunoassay',
       consensusStandards: ['CLSI I/LA21-A2', 'FDA 2018 Digital Fertility Software Guidance'],
-      reportedClearanceResults: [
-        { metric: 'Ovulation Day Temporal Resolution', value: '± 0.25 days (daily serial scan)', context: 'Direct observation of dominant follicle (>18 mm) collapse' },
-        { metric: 'Serum LH Assay CV', value: '< 2.5%', context: 'Roche Elecsys electrochemiluminescence immunoassay' },
-      ],
+      reportedClearanceResults: [],
+      clearanceNote:
+        'Composite protocol, so no single clearance applies. Roche Elecsys LH assay: K964694 (CEP, 21 CFR 862.1485). The ultrasound system model and the E2 and P4 assays are not named, so their clearances are not listed.',
     },
     dataPipeline: {
       fileFormats: ['DICOM Ultrasound Images', 'LIS CSV Endocrine Panel'],
@@ -732,8 +727,8 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     fieldGotchas: [
       'When daily clinic visits are infeasible in home cohorts, daily quantitative urinary LH + pregnanediol-3-glucuronide (PdG) testing is the accepted non-invasive field comparator.',
     ],
-    measurementSd: 0.25,
-    repeatabilityLimit: 0.69,
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'benchtop_clinical',
       typicalBatteryLife: 'Clinic infrastructure',
@@ -766,10 +761,11 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
           doiOrPmid: '10.1111/j.1471-0528.2001.00194.x',
           sampleSize: '271 ovulatory cycles in 107 women',
           protocolContext: 'Daily serial transvaginal ultrasound vs hormonal and basal body temperature indices',
-          reportedResult: 'Demonstrated that basal temperature shift lags ultrasound follicular rupture with a ±2–3 day variance.',
+          reportedResult: 'Urinary LH peak to ultrasound-confirmed ovulation: lag +0.46 days. Ultrasound confirmed ovulation in 283 of 326 cycles.',
         },
       ],
-      measurementSdSource: 'Repeatability SD (0.25 days) reflects once-daily serial ultrasound scheduling resolution.',
+      measurementSdSource:
+        'Not established. The previous value could not be traced to a primary source and was deleted (gold verification, 2026-12-07). Once-daily scans alone give a rounding floor of 1/√12 ≈ 0.29 days, which is a lower bound, not a measured SD.',
       reviewStatus: 'draft',
     },
   },
@@ -1004,16 +1000,14 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     summary:
       'Stationary paramagnetic O2 and infrared CO2 mixing-chamber metabolic cart with heated Rudolph pneumotachometer, serving as the NIH MoTrPAC and ACSM criterion standard for maximal oxygen uptake (VO2max).',
     regulatory: {
-      clearancePathway: '510(k)',
-      clearanceNumber: 'K012071',
-      productCode: 'BZO',
+      clearancePathway: 'Not verified',
+      productCode: 'BZC',
       regulationNumber: '21 CFR 868.1880',
       predicateChain: 'Parvo Medics TrueMax 2400 Metabolic Measurement System',
       consensusStandards: ['ISO 80601-2-55', 'ACSM Guidelines for Exercise Testing', 'INTERLIVE VO2max Statement'],
-      reportedClearanceResults: [
-        { metric: 'VO2 Accuracy vs Douglas Bag', value: 'Bias < 1.5%', context: 'Crouter et al. 2006 graded exercise validation' },
-        { metric: 'Test-Retest Repeatability (CV)', value: '1.8% – 2.2%', context: 'Submaximal to maximal steady-state cycling/running' },
-      ],
+      reportedClearanceResults: [],
+      clearanceNote:
+        'No TrueOne-specific 510(k) found. Parvo Medics\' only 510(k) is K941843 (1995, "MMS-2400", BZC, pulmonary function data calculator). Say that TrueOne 2400 is its successor only if Parvo confirms it.',
     },
     dataPipeline: {
       fileFormats: ['CSV', 'XLS', 'ASCII text'],
@@ -1058,8 +1052,8 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     fieldGotchas: [
       'Exhausted (pink) Drierite desiccant allows water vapor into the gas analyzers, diluting partial pressures and artificially depressing measured VO2.',
     ],
-    measurementSd: 0.9,
-    repeatabilityLimit: 2.49,
+    measurementSd: 2.3,
+    repeatabilityLimit: 6.4,
     studyInstrument: {
       formFactor: 'benchtop_clinical',
       typicalBatteryLife: 'AC laboratory line power',
@@ -1092,10 +1086,11 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
           doiOrPmid: '10.1007/s00421-006-0255-0',
           sampleSize: 'n = 10 healthy adults across graded workloads',
           protocolContext: 'Comparison against criterion Douglas Bag method',
-          reportedResult: '< 1.5% VO2 error vs Douglas Bags and 1.8–2.2% test-retest CV.',
+          reportedResult: 'Between-day VO2 CV 4.7–5.7% (n = 10, submaximal cycling); not different from Douglas bag. The "<1.5% error" claim is not in the abstract and awaits the full text.',
         },
       ],
-      measurementSdSource: 'Repeatability SD (0.9 mL/kg/min, ~2% CV at 45 mL/kg/min) from Crouter et al. (2006).',
+      measurementSdSource:
+        'About 5% of 45 mL/kg/min, from the between-day VO2 CV of 4.7–5.7% in Crouter et al. (2006). Includes day-to-day biological variation, so it overstates instrument noise.',
       reviewStatus: 'draft',
     },
   },
@@ -1163,8 +1158,8 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     fieldGotchas: [
       'Incorrect V2 mask size causes perinasal air leakage during heavy breathing, systematically underestimating VE and VO2.',
     ],
-    measurementSd: 1.6,
-    repeatabilityLimit: 4.43,
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'holter_harness',
       typicalBatteryLife: '4 hours continuous field recording per hot-swappable battery',
@@ -1323,14 +1318,12 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     summary:
       'The uncontested criterion standard for free-living Total Daily Energy Expenditure (TDEE) over 7–14 days via differential elimination of deuterium and oxygen-18, paired with dual-rater video annotation for step counting.',
     regulatory: {
-      clearancePathway: 'Exempt',
-      productCode: 'LXH',
+      clearancePathway: 'Not a medical device',
+      productCode: 'None',
       predicateChain: 'Whole-Room Respiratory Calorimeter / Direct Observation',
       consensusStandards: ['IAEA / Speakman et al. (2021) Standard DLW Equation', 'CTA-2056 Step Counting Standard', 'INTERLIVE Step Count Statement'],
-      reportedClearanceResults: [
-        { metric: 'TDEE Accuracy vs Room Calorimetry', value: 'Bias +0.4% (Analytical SD ~3.4%)', context: 'Speakman et al. 2021 IAEA DLW Database' },
-        { metric: 'Dual-Rater Video Step Inter-Rater Reliability', value: 'ICC > 0.998 (< 0.5% error)', context: 'Criterion video tally across walking speeds' },
-      ],
+      reportedClearanceResults: [],
+      clearanceNote: 'A laboratory reference method, not a device.',
     },
     dataPipeline: {
       fileFormats: ['CSV'],
@@ -1374,8 +1367,8 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     fieldGotchas: [
       'Participants travelling across geographic regions during the 14-day window alter background tap-water isotope abundance and bias elimination slopes.',
     ],
-    measurementSd: 85.0,
-    repeatabilityLimit: 235.45,
+    measurementSd: 305,
+    repeatabilityLimit: 845.0,
     studyInstrument: {
       formFactor: 'benchtop_clinical',
       typicalBatteryLife: '7–14 day biological isotope washout window',
@@ -1408,10 +1401,11 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
           doiOrPmid: '10.1016/j.xcrm.2021.100203',
           sampleSize: '61 adults validated against whole-room indirect calorimetry (+ >6,000 IAEA database records)',
           protocolContext: 'Standardized two-pool DLW equation vs 24h metabolic chamber',
-          reportedResult: 'Mean bias +0.4% with ~3.4% analytical SD (~85 kcal/day).',
+          reportedResult: 'New equation against indirect calorimetry: mean difference 0.64%, SD 12.2%.',
         },
       ],
-      measurementSdSource: 'Repeatability SD (85.0 kcal/day, ~3.4% CV on 2,500 kcal/day) from Speakman et al. (2021).',
+      measurementSdSource:
+        '12.2% of 2,500 kcal/day, from the SD of the new equation against indirect calorimetry (Speakman et al. 2021). Includes calorimeter and between-study error. Step counts need their own σ.',
       reviewStatus: 'draft',
     },
   },
@@ -1639,16 +1633,12 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     summary:
       'Laboratory psychophysiology gold standard applying a constant 0.5V DC excitation across isotonic NaCl wet-gel Ag/AgCl electrodes on palmar or volar phalangeal sites at up to 2,000 Hz.',
     regulatory: {
-      clearancePathway: 'Exempt',
-      clearanceNumber: 'Research Psychophysiology Platform (FDA 510(k) K992425 clinical variant)',
-      productCode: 'GZO',
-      regulationNumber: '21 CFR 882.1540',
+      clearancePathway: 'Not FDA-cleared',
+      productCode: 'None',
       predicateChain: 'Lykken & Venables (1971) 0.5V Constant-Voltage Conductance Bridge',
       consensusStandards: ['Society for Psychophysiological Research (SPR) 2012 EDA Guidelines'],
-      reportedClearanceResults: [
-        { metric: 'Conductance Resolution & Range', value: '0.00015 µS resolution (0–100 µS)', context: '16-bit ADC at up to 2,000 Hz sampling' },
-        { metric: 'Phasic SCR Latency Precision', value: '< 1.0 ms (TTL stimulus locked)', context: 'Simultaneous palmar thenar/hypothenar repeatability r > 0.98' },
-      ],
+      reportedClearanceResults: [],
+      clearanceNote: 'Research use only. No BIOPAC 510(k) found in openFDA; K992425 belongs to an unrelated device.',
     },
     dataPipeline: {
       fileFormats: ['AcqKnowledge .acq', 'EDF+', 'MATLAB .mat', 'CSV'],
@@ -1692,8 +1682,8 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     fieldGotchas: [
       'Never clean palmar EDA sites with alcohol swabs (which dehydrate the skin) or use hypertonic ECG gel (which floods sweat ducts with excess NaCl); use only lukewarm water rinse and isotonic (0.5% NaCl) GEL101 paste.',
     ],
-    measurementSd: 0.05,
-    repeatabilityLimit: 0.14,
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'benchtop_clinical',
       typicalBatteryLife: 'AC powered base unit (BioNomadix wireless transmitter lasts 24–72h)',
@@ -1729,7 +1719,8 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
           reportedResult: 'Establishes 0.5V constant-voltage excitation and isotonic NaCl paste as the gold standard.',
         },
       ],
-      measurementSdSource: 'Repeatability SD (0.05 µS) from BIOPAC EDA100C precision specifications and ipsilateral palmar site repeatability.',
+      measurementSdSource:
+        'Not established. The previous value could not be traced to a primary source and was deleted (gold verification, 2026-12-07). Cite the EDA100C datasheet noise or resolution figure if one is used.',
       reviewStatus: 'draft',
     },
   },

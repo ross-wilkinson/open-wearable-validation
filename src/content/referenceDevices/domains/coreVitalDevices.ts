@@ -17,15 +17,11 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
     regulatory: {
       clearancePathway: 'In Vitro Diagnostic',
       clearanceNumber: 'K092686',
-      productCode: 'GHS',
-      regulationNumber: '21 CFR 864.5620',
+      productCode: 'CHL',
+      regulationNumber: '21 CFR 862.1120',
       predicateChain: 'Radiometer ABL800 Series Benchtop Blood Gas Analyzers',
       consensusStandards: ['CLSI C46-A2 (Blood Gas & pH)', 'ISO 80601-2-61:2019 Clause 201.12.1.101'],
-      reportedClearanceResults: [
-        { metric: 'SaO2 Precision (repeatability)', value: 'SD < 0.25%', context: 'Whole blood repeated draws at normoxic levels' },
-        { metric: 'SaO2 Dynamic Range', value: '0.0% to 100.0%', context: 'Multi-wavelength spectrophotometry across 128 diodes' },
-        { metric: 'Analytical Trueness', value: 'Bias < 0.1%', context: 'Standardized bovine and human hemolysate controls' },
-      ],
+      reportedClearanceResults: [],
     },
     dataPipeline: {
       fileFormats: ['CSV', 'XML', 'HL7', 'ASTM messaging protocol'],
@@ -82,8 +78,8 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
       'Air bubble trap: even a tiny 50 µL air bubble trapped in the syringe tip rapidly equilibrates oxygen into the blood, driving a 70% SaO2 sample up to 80% before analysis. Syringes must be capped and run within 2 minutes.',
       'Radial artery spasm under chilling requires arm warming blankets to ensure free-flowing arterial draws.',
     ],
-    measurementSd: 0.35,
-    repeatabilityLimit: 0.97,
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'benchtop_clinical',
       typicalBatteryLife: 'Mains AC powered (with 30-min UPS battery backup)',
@@ -124,11 +120,11 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
           doiOrPmid: 'K092686',
           sampleSize: 'CLSI EP05-A2 precision and method comparison against ABL800 FLEX predicate',
           protocolContext: 'Whole-blood multi-wavelength CO-oximetry across 0–100% sO2',
-          reportedResult: 'Within-run sO2 repeatability SD < 0.25%; total precision SD ≈ 0.30–0.35% across normoxic and hypoxic plateaus.',
+          reportedResult: 'Confirms clearance of the ABL90 FLEX Series with the oximetry module (ctHb, sO2, FO2Hb, FCOHb, FMetHb, FHHb). Precision data are in a scanned image and were not verified.',
         },
       ],
       measurementSdSource:
-        'Derived from FDA 510(k) K092686 and ISO 80601-2-61 Annex EE CO-oximeter reference precision (SD ≈ 0.35% SaO2).',
+        'Not established. The previous value could not be traced to a primary source and was deleted (gold verification, 2026-12-07). Cite the sO2 repeatability in the Radiometer ABL90 reference manual. ISO 80601-2-61 is the pulse oximeter standard and sets no CO-oximeter precision.',
       reviewStatus: 'draft',
     },
   },
@@ -390,10 +386,8 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
     summary:
       'The regulatory benchmark mandated by ISO 81060-2:2018 for blood pressure clearance. Two independent, certified clinical observers listen simultaneously through a dual-earpiece teaching stethoscope to identify Korotkoff phase I (systolic) and phase V (diastolic) sounds.',
     regulatory: {
-      clearancePathway: 'Exempt',
-      clearanceNumber: 'Gold Standard Benchmark Protocol',
-      productCode: 'DXN',
-      regulationNumber: '21 CFR 870.1110',
+      clearancePathway: 'Reference protocol',
+      productCode: 'None',
       predicateChain: 'Criterion standard against which all automated sphygmomanometers are cleared',
       consensusStandards: ['ISO 81060-2:2018 / AMD 1:2020', 'ANSI/AAMI/ISO 81060-1', 'AHA 2019 Blood Pressure Measurement Guidelines'],
       reportedClearanceResults: [
@@ -401,6 +395,8 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
         { metric: 'Maximum Standard Deviation', value: '<= 8.0 mmHg', context: 'Standard deviation of paired observer-to-device differences' },
         { metric: 'Subject-Level Standard Deviation', value: '<= 6.9 mmHg', context: 'Between-subject variance cap under ISO 81060-2 Criterion 2' },
       ],
+      clearanceNote:
+        'ISO 81060-2 protocol, not a device. A named manometer would cite its own listing; manual sphygmomanometers and cuffs fall under DXQ, 21 CFR 870.1120 (Class II).',
     },
     dataPipeline: {
       fileFormats: ['Dual-entry electronic Case Report Forms (eCRF)', 'Tidy CSV'],
@@ -450,8 +446,8 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
       'Cuff size mismatch trap: using a standard adult cuff on a large arm causes falsely elevated readings (up to 10 mmHg high). Cuff bladder length MUST encircle 75–100% of the arm circumference.',
       'Deflation speed: deflating faster than 3 mmHg/sec causes observers to systematically underestimate systolic pressure.',
     ],
-    measurementSd: 1.8,
-    repeatabilityLimit: 4.99,
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'arm_cuff',
       typicalBatteryLife: 'Manual pneumatic inflation (no battery required)',
@@ -490,11 +486,11 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
           doiOrPmid: '10.1161/HYPERTENSIONAHA.117.10237',
           sampleSize: 'Minimum n = 85 subjects with >= 255 valid paired determinations',
           protocolContext: 'Same-arm sequential or simultaneous dual-observer mercury/calibrated manometer protocol',
-          reportedResult: 'Inter-observer agreement required within <= 4 mmHg on every valid determination (SD between observers <= 1.8 mmHg).',
+          reportedResult: 'Sets the rule that the two observers may differ by no more than 4 mmHg. Gives no reference SD.',
         },
       ],
       measurementSdSource:
-        'Derived from ISO 81060-2:2018 dual-observer concordance constraint (<= 4 mmHg max difference between blinded observers => reference SD ≈ 1.8 mmHg).',
+        'Not established. A maximum-difference rule between observers does not imply an SD. Cite published dual-observer SD data before setting σ.',
       reviewStatus: 'draft',
     },
   },
@@ -758,17 +754,15 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
     summary:
       'The definitive clinical physiological benchmark for human internal core body temperature. The participant swallows a miniaturized biocompatible capsule containing a calibrated thermistor, transmitting continuous core temperature data via 433 MHz RF to an external monitor.',
     regulatory: {
-      clearancePathway: 'Exempt',
-      clearanceNumber: 'CE-MDR Class IIb; FDA Investigational / 510(k) Exempt Research standard',
+      clearancePathway: '510(k)',
+      clearanceNumber: 'K210924',
       productCode: 'FLL',
       regulationNumber: '21 CFR 880.2910',
       predicateChain: 'HQ Inc. CorTemp Telemetry Pill',
       consensusStandards: ['ISO 80601-2-56:2017', 'IEC 60601-1', 'ISO 10993 (Biocompatibility)'],
-      reportedClearanceResults: [
-        { metric: 'Core Temperature Accuracy', value: '± 0.1°C', context: 'Calibrated across 25.0°C to 45.0°C in NIST-traceable water bath' },
-        { metric: 'Resolution', value: '0.01°C', context: 'Continuous internal temperature logging' },
-        { metric: 'Esophageal Catheter Concordance', value: 'r = 0.985', context: 'Exercise thermoregulation trials in climatic chambers' },
-      ],
+      reportedClearanceResults: [],
+      clearanceNote:
+        'Cleared 2023-06-28 as the "e-Celsius Medical System". The clearance covers the Medical System only; the Performance version has no FDA clearance of its own. CE class not verified and removed.',
     },
     dataPipeline: {
       fileFormats: ['CSV', 'ASCII tables via e-Viewer software'],
@@ -820,8 +814,8 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
       'Water drinking trap: participants MUST NOT drink chilled water during testing sessions. Require room-temperature water (37°C or ambient 22°C) and log every liquid sip.',
       'Early transit expulsion: a participant with rapid bowel transit may pass the capsule before the study protocol concludes. Always verify RF reception before putting the participant on the treadmill.',
     ],
-    measurementSd: 0.08,
-    repeatabilityLimit: 0.22,
+    measurementSd: 0.055,
+    repeatabilityLimit: 0.15,
     studyInstrument: {
       formFactor: 'ingestible_pill',
       typicalBatteryLife: '20 days active capsule battery (limited by 18–48h human GI transit time)',
@@ -863,11 +857,11 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
           doiOrPmid: '10.1249/MSS.0000000000001403',
           sampleSize: 'n = 40 capsules across 4 telemetry systems in calibrated water bath (33–44°C)',
           protocolContext: 'Systematic evaluation against NIST-traceable Pt100 reference thermometer',
-          reportedResult: 'BodyCAP e-Celsius mean bias -0.02 ± 0.08°C with ICC = 1.00 across 33°C to 44°C.',
+          reportedResult: 'e-Celsius bias −0.081 ± 0.055 °C against a reference thermometer in a water bath, 33–44 °C.',
         },
       ],
       measurementSdSource:
-        'Derived from Bongers et al. (2018) water-bath validation against Pt100 reference (SD = 0.08°C).',
+        'SD of the e-Celsius bias in a water bath, 33–44 °C (Bongers et al. 2018). Mean bias −0.08 °C.',
       reviewStatus: 'draft',
     },
   },
@@ -1120,17 +1114,13 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
     summary:
       'The definitive biomechanical gold standard. 3D high-speed infrared cameras track retroreflective anatomical markers at 250–500 Hz, while dual split-belt force plates record 3D ground reaction forces at 1000 Hz to compute ground contact time down to 1 millisecond.',
     regulatory: {
-      clearancePathway: 'Exempt',
-      clearanceNumber: 'Biomechanics Research Gold Standard',
-      productCode: 'LXH',
-      regulationNumber: '21 CFR 888.1240',
+      clearancePathway: 'Not FDA-cleared',
+      productCode: 'None',
       predicateChain: 'Primary biomechanical ground truth cited across gait laboratories worldwide',
       consensusStandards: ['ASTM F2157 (Treadmill Dynamics)', 'International Society of Biomechanics (ISB) Standards'],
-      reportedClearanceResults: [
-        { metric: 'Ground Contact Time (GCT) Precision', value: '< 1.0 ms', context: '1000 Hz force plate vertical threshold at 20 N' },
-        { metric: 'Vertical Oscillation Spatial Resolution', value: '< 0.2 mm', context: '3D calibrated optical volume across 10 Vantage cameras' },
-        { metric: 'Stride Cadence Accuracy', value: '100.0%', context: 'Exact automated foot-strike count detection' },
-      ],
+      reportedClearanceResults: [],
+      clearanceNote:
+        'Research instruments. No Vicon Motion Systems or Bertec clearance found for these products.',
     },
     dataPipeline: {
       fileFormats: ['C3D (Coordinate 3D standard)', 'CSV', 'OpenSim motion files'],
@@ -1180,8 +1170,8 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
       'Marker occlusion: swinging arms or loose shorts can occlude pelvis or hip markers, requiring manual spline interpolation in Nexus.',
       'Marker drop: vigorous sweating causes skin tape to loosen, dropping markers mid-stride and requiring a complete protocol restart.',
     ],
-    measurementSd: 0.8,
-    repeatabilityLimit: 2.22,
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'benchtop_clinical',
       typicalBatteryLife: 'Mains AC powered biomechanics laboratory',
@@ -1216,11 +1206,11 @@ export const CORE_VITAL_DEVICES: ReferenceDevice[] = [
           doiOrPmid: '10.3390/s17071591',
           sampleSize: 'Static and dynamic high-speed robotic rotor benchmark',
           protocolContext: '3D spatial accuracy and timing evaluation of Vicon optical motion capture',
-          reportedResult: 'Mean spatial error < 0.15 mm static and < 0.3 mm dynamic; 1000 Hz force plate GCT resolution = 1.0 ms (SD ≈ 0.8 ms).',
+          reportedResult: 'Static error 0.15 mm; dynamic error < 2 mm. The paper includes no force plate.',
         },
       ],
       measurementSdSource:
-        'Derived from 1000 Hz force-plate sampling quantization and 20 N vertical force threshold repeatability (SD ≈ 0.8 ms GCT).',
+        'Not established. The previous value could not be traced to a primary source and was deleted (gold verification, 2026-12-07). The domain needs one σ per metric (ms, cm, spm). For ground contact time, cite a repeatability study; 1 kHz quantization alone gives about 0.4 ms.',
       reviewStatus: 'draft',
     },
   },

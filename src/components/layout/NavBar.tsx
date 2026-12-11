@@ -476,7 +476,7 @@ export default function NavBar() {
                       <span className="font-medium text-ink">Reference Device Catalog</span>
                     </div>
                     <div className="mt-0.5 text-[11px] text-ink-muted truncate">
-                      Clinical gold/silver standards &amp; 510(k) predicates
+                      12 verified gold standards &middot; Silver/Bronze in review
                     </div>
                   </NavLink>
                   )}

@@ -12,16 +12,14 @@ export const SLEEP_DEVICES: ReferenceDevice[] = [
     summary:
       'The multi-channel in-lab polysomnography benchmark. Records continuous electroencephalography (EEG), electrooculography (EOG), electromyography (EMG), nasal pressure, respiratory effort belts, pulse oximetry, and body position for AASM scoring.',
     regulatory: {
-      clearancePathway: '510(k)',
-      clearanceNumber: 'K092419',
-      productCode: 'GWQ',
+      clearancePathway: 'Not verified',
+      productCode: 'Not verified',
       regulationNumber: '21 CFR 882.1400',
       predicateChain: 'Respironics Alice 5 Diagnostic Sleep System (K040854)',
       consensusStandards: ['AASM Manual for the Scoring of Sleep', 'IEC 60601-1', 'IEC 60601-2-26'],
-      reportedClearanceResults: [
-        { metric: 'Inter-Scorer Agreement (RPSGT)', value: 'Kappa = 0.78 – 0.84', context: 'Epoch-by-epoch 30s staging consensus across certified sleep labs' },
-        { metric: 'AHI Precision', value: 'r > 0.96', context: 'Obstructive vs central apnea detection vs clinical consensus' },
-      ],
+      reportedClearanceResults: [],
+      clearanceNote:
+        'No Alice 6 record found in openFDA under Philips or Respironics. Related clearances: Alice 5 K040595 (OLZ), Alice PDx K090484 (MNR), Sleepware G3 K142988 and K202142 (OLZ). GWQ (full-montage EEG) was removed as likely wrong.',
     },
     dataPipeline: {
       fileFormats: ['EDF / EDF+ (European Data Format)', 'Sleepware G3 XML annotations', 'ASCII hypnograms'],
@@ -85,8 +83,8 @@ export const SLEEP_DEVICES: ReferenceDevice[] = [
       'Electrode pop artifact: a participant turning over can pull a reference mastoid (M1/M2) cup off, corrupting all referenced EEG channels for the remainder of the night.',
       'Technologist scoring drift: ensure at least two independent RPSGTs score records blindly with consensus adjudication for boundary epochs.',
     ],
-    measurementSd: 0.18,
-    repeatabilityLimit: 0.5,
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'benchtop_clinical',
       typicalBatteryLife: 'Mains AC powered (in-lab sleep center headbox)',
@@ -132,11 +130,11 @@ export const SLEEP_DEVICES: ReferenceDevice[] = [
           doiOrPmid: '10.5664/jcsm.9538',
           sampleSize: 'Meta-analysis of 11 studies (n = 7,000+ scored PSG records)',
           protocolContext: 'Manual 30-second epoch AASM sleep stage scoring across independent RPSGT technologists',
-          reportedResult: 'Overall 5-stage Cohen kappa = 0.76 (82.6% epoch agreement); kappa by stage: W = 0.85, N2 = 0.72, N3 = 0.73, REM = 0.83, N1 = 0.46.',
+          reportedResult: 'Overall 5-stage Cohen κ = 0.76 (95% CI 0.71–0.81; Lee et al. 2022). Per-stage values await the full text.',
         },
       ],
       measurementSdSource:
-        'Derived from inter-scorer disagreement ceiling across independent RPSGT scorers (Lee et al. 2022 meta-analysis: ~17–18% epoch disagreement rate => SD ≈ 0.18 stage units).',
+        'Not an SD. Epoch disagreement cannot be converted to a standard deviation of stage units. The floor is inter-scorer agreement, κ = 0.76 (95% CI 0.71–0.81; Lee et al. 2022). AHI scorer variability needs its own source.',
       reviewStatus: 'draft',
     },
   },

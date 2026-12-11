@@ -4,6 +4,7 @@ import { REFERENCE_CATALOG_LISTED } from '../config/features.ts';
 import { StudyProvider } from './study/StudyContext.tsx';
 import ScrollToTop from '../components/layout/ScrollToTop.tsx';
 import NavBar from '../components/layout/NavBar.tsx';
+import StudioSubNav from '../components/layout/StudioSubNav.tsx';
 import Footer from '../components/layout/Footer.tsx';
 import HomePage from '../pages/HomePage.tsx';
 import ReferenceDeviceCatalogLandingPage from '../pages/ReferenceDeviceCatalogLandingPage.tsx';
@@ -51,6 +52,7 @@ export default function App() {
       <StudyProvider>
         <div className="flex min-h-screen flex-col">
           <NavBar />
+          <StudioSubNav />
           <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
             <Routes>
               <Route path="/" element={<HomePage />} />

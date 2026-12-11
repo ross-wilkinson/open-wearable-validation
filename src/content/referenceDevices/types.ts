@@ -107,10 +107,20 @@ export interface FeatureDomain {
 }
 
 export interface RegulatoryProfile {
-  clearancePathway: '510(k)' | 'De Novo' | 'PMA' | 'Exempt' | 'In Vitro Diagnostic' | 'Consumer / OTC';
+  clearancePathway:
+    | '510(k)'
+    | 'De Novo'
+    | 'PMA'
+    | 'Exempt'
+    | 'In Vitro Diagnostic'
+    | 'Consumer / OTC'
+    | 'Not FDA-cleared'
+    | 'Not a medical device'
+    | 'Reference protocol'
+    | 'Not verified';
   clearanceNumber?: string; // e.g. "K170564" or "DEN180044"
-  productCode: string; // e.g. "MWI", "DQA", "GWQ", "DXN", "FLL"
-  regulationNumber?: string; // e.g. "21 CFR 870.2700"
+  productCode?: string; // e.g. "MWJ", "CHL", "DPS"
+  regulationNumber?: string; // e.g. "21 CFR 870.2800"
   predicateChain: string; // The explicit device/predicate cited to clear FDA hurdle
   consensusStandards: string[]; // e.g. ["ISO 80601-2-61:2019", "CLSI C46-A2"]
   reportedClearanceResults: {
@@ -118,6 +128,7 @@ export interface RegulatoryProfile {
     value: string; // e.g. "1.41%", "0.3 bpm ± 2.1 bpm", "0.78"
     context: string; // e.g. "Controlled desaturation 70-100% SaO2, non-motion"
   }[];
+  clearanceNote?: string;
 }
 
 export interface DataPipelineProfile {
@@ -180,8 +191,8 @@ export interface ReferenceDevice {
   fieldGotchas: string[]; // Hard-learned clinical traps (cadence lock, vasoconstriction, first-night effect, etc.)
 
   // Statistical Noise Floor (for sample size inflation calculations)
-  measurementSd: number; // Reference noise standard deviation in domain primaryUnit
-  repeatabilityLimit: number; // 2.77 * measurementSd
+  measurementSd: number | null; // Reference noise SD in domain primaryUnit, or null when not established
+  repeatabilityLimit: number | null; // 2.77 * measurementSd, or null when not established
 
   // Clinical Trial Instrument & Protocol Fit Profile
   studyInstrument?: StudyInstrumentProfile;

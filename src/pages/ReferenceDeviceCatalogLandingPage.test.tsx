@@ -8,7 +8,7 @@ describe('ReferenceDeviceCatalogLandingPage', () => {
     renderWithStudy(<ReferenceDeviceCatalogLandingPage />);
 
     expect(
-      screen.getByText(/open-source biometric reference ecosystem/i),
+      screen.getByText(/12 verified gold-standard devices/i),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {

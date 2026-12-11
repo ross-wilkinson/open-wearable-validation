@@ -18,9 +18,9 @@ describe('App shell', () => {
     render(<App />);
     const tileHeadings = [
       'Design your validation study',
-      'Evaluate product launch readiness',
+      'Evaluate launch readiness',
       'Avoid costly statistical pitfalls',
-      'The Validation Academy: Learn wearable validation hands-on',
+      'Learn wearable validation hands-on',
       'Execute agreement analyses in Python',
       'Ground your protocol in population data',
       ...(REFERENCE_CATALOG_LISTED ? ['Evaluate clinical reference standards'] : []),
@@ -30,25 +30,52 @@ describe('App shell', () => {
     }
   });
 
-  it('keeps unlisted Reference Device Catalog routes off the site', () => {
-    if (REFERENCE_CATALOG_LISTED) return;
+  it('gates or lists Reference Device Catalog routes according to feature flag', () => {
     for (const path of REFERENCE_CATALOG_PATHS) {
       window.history.pushState({}, '', path);
       const { unmount } = render(<App />);
-      expect(window.location.pathname).toBe('/');
-      expect(screen.queryByRole('link', { name: /reference device catalog/i })).not.toBeInTheDocument();
+      if (REFERENCE_CATALOG_LISTED) {
+        expect(window.location.pathname).toBe(path);
+      } else {
+        expect(window.location.pathname).toBe('/');
+        expect(screen.queryByRole('link', { name: /reference device catalog/i })).not.toBeInTheDocument();
+      }
       unmount();
     }
+    window.history.pushState({}, '', '/');
+  });
+
+  it('renders StudioSubNav on studio routes and omits it on home', () => {
+    window.history.pushState({}, '', '/');
+    const { unmount } = render(<App />);
+    expect(screen.queryByRole('navigation', { name: /protocol studio tools/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: /report studio tools/i })).not.toBeInTheDocument();
+    unmount();
+
+    window.history.pushState({}, '', '/agreement');
+    const { unmount: unmountAgreement } = render(<App />);
+    const protoNav = screen.getByRole('navigation', { name: /protocol studio tools/i });
+    expect(protoNav).toBeInTheDocument();
+    expect(protoNav.querySelector('[aria-current="page"]')).toHaveTextContent('Sample Size');
+    unmountAgreement();
+
+    window.history.pushState({}, '', '/report-studio');
+    const { unmount: unmountReport } = render(<App />);
+    const reportNav = screen.getByRole('navigation', { name: /report studio tools/i });
+    expect(reportNav).toBeInTheDocument();
+    expect(reportNav.querySelector('[aria-current="page"]')).toHaveTextContent('Report Workbench');
+    unmountReport();
+
     window.history.pushState({}, '', '/');
   });
 
   it('displays links to Health Data Catalog and agreekit', () => {
     render(<App />);
     expect(
-      screen.getAllByRole('link', { name: /health data (catalog|distributions|hub)/i }).length,
+      screen.getAllByRole('link', { name: /population data|health data/i }).length,
     ).toBeGreaterThan(0);
     expect(
-      screen.getAllByRole('link', { name: /agreekit/i }).length,
+      screen.getAllByRole('link', { name: /execute agreement analyses in python|agreekit/i }).length,
     ).toBeGreaterThan(0);
   });
 

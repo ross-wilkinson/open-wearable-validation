@@ -150,7 +150,7 @@ export default function ReferenceDevicesPage() {
     const silver = devices.find((d) => d.tier === 'silver') ?? devices[0];
     if (silver) {
       setSelectedRefDeviceId(silver.id);
-      if (silver.measurementSd > 0) {
+      if (silver.measurementSd != null && silver.measurementSd > 0) {
         setExpectedDutSd(Number((silver.measurementSd * 1.5).toFixed(2)));
       }
     }
@@ -182,7 +182,7 @@ export default function ReferenceDevicesPage() {
 
   // Statistical inflation calculation
   const noiseImpact = useMemo(() => {
-    const refSd = selectedRefDevice ? selectedRefDevice.measurementSd : 0;
+    const refSd = selectedRefDevice?.measurementSd ?? 0;
     return calculateReferenceNoiseImpact(baseN, expectedDutSd, refSd);
   }, [baseN, expectedDutSd, selectedRefDevice]);
 
@@ -195,7 +195,7 @@ export default function ReferenceDevicesPage() {
   // Variance breakdown percentages
   const varianceBreakdown = useMemo(() => {
     const dutVar = Math.pow(expectedDutSd, 2);
-    const refVar = Math.pow(selectedRefDevice ? selectedRefDevice.measurementSd : 0, 2);
+    const refVar = Math.pow(selectedRefDevice?.measurementSd ?? 0, 2);
     const totalVar = dutVar + refVar;
     if (totalVar <= 0) return { dutPct: 100, refPct: 0 };
     const dutPct = Math.round((dutVar / totalVar) * 100);
@@ -370,9 +370,16 @@ export default function ReferenceDevicesPage() {
               <div className="flex justify-between items-center text-ink-secondary">
                 <span>Reference Noise (σ_REF):</span>
                 <span className="font-mono font-semibold text-ink">
-                  ± {selectedRefDevice?.measurementSd ?? 0} {domain.primaryUnit}
+                  {selectedRefDevice?.measurementSd != null
+                    ? `± ${selectedRefDevice.measurementSd} ${domain.primaryUnit}`
+                    : 'Not established'}
                 </span>
               </div>
+              {selectedRefDevice?.measurementSd == null && (
+                <p className="text-[10px] text-amber-700 dark:text-amber-300 leading-snug">
+                  σ_REF not yet established in primary sources; sizer assumes baseline σ_REF = 0.
+                </p>
+              )}
               <div className="flex justify-between items-center text-ink-secondary">
                 <span>Combined Diff SD (σ_diff):</span>
                 <span className="font-mono font-bold text-series-1">
@@ -486,6 +493,19 @@ export default function ReferenceDevicesPage() {
             <span>Protocol Studio</span>
             <ArrowRight size={12} />
           </Link>
+        </div>
+
+        {/* Audit & Verification Framing Banner */}
+        <div
+          role="status"
+          className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-ink-secondary flex flex-wrap items-center justify-between gap-2"
+        >
+          <div>
+            <strong className="text-ink">12 Verified Gold-Standard Devices</strong> &middot; Silver &amp; Bronze verification in progress.{' '}
+            <span className="text-ink-muted">
+              Gold-tier FDA clearances and primary citations are audited; unverified Silver/Bronze 510(k) fields are hidden until signed off.
+            </span>
+          </div>
         </div>
 
         {/* Domain Headline Banner */}
@@ -743,11 +763,22 @@ export default function ReferenceDevicesPage() {
                     <div className="space-y-3">
                       {/* Header Badges */}
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span
-                          className={`rounded-md border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${tierBadgeClass}`}
-                        >
-                          {device.tier} STANDARD
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`rounded-md border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${tierBadgeClass}`}
+                          >
+                            {device.tier} STANDARD
+                          </span>
+                          {device.tier === 'gold' ? (
+                            <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                              Verified
+                            </span>
+                          ) : (
+                            <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                              Verification in progress
+                            </span>
+                          )}
+                        </div>
                         <span className="font-mono text-[11px] text-ink-muted">
                           {device.regulatory.clearancePathway}
                         </span>
@@ -823,10 +854,14 @@ export default function ReferenceDevicesPage() {
                         <div className="flex flex-col gap-0.5">
                           <span className="text-[11px] text-ink-muted flex items-center gap-1 font-medium">
                             <ShieldCheck size={13} className="text-series-1 shrink-0" />
-                            Predicate Cited:
+                            {device.tier === 'gold' ? 'Regulatory & Predicate:' : 'Regulatory Audit:'}
                           </span>
                           <span className="font-mono text-[11px] font-semibold text-ink pl-4 break-words">
-                            {device.regulatory.predicateChain}
+                            {device.tier === 'gold'
+                              ? device.regulatory.clearanceNumber
+                                ? `${device.regulatory.clearanceNumber} — ${device.regulatory.predicateChain}`
+                                : device.regulatory.predicateChain
+                              : 'Silver & Bronze 510(k) verification in progress'}
                           </span>
                         </div>
 
@@ -847,7 +882,9 @@ export default function ReferenceDevicesPage() {
                             <Scale size={13} className="text-emerald-600 dark:text-emerald-400" /> Noise Floor:
                           </span>
                           <span className="font-mono text-[11px] font-bold text-ink">
-                            ± {device.measurementSd} {domain.primaryUnit}
+                            {device.measurementSd != null
+                              ? `± ${device.measurementSd} ${domain.primaryUnit}`
+                              : 'Not established'}
                           </span>
                         </div>
 
@@ -953,10 +990,24 @@ export default function ReferenceDevicesPage() {
                     <td className="p-3.5 font-semibold text-ink bg-plane/20">Clearance &amp; Predicate</td>
                     {displayedDevices.map((d) => (
                       <td key={d.id} className="p-3.5 space-y-1">
-                        <div className="font-mono text-ink font-semibold">
-                          {d.regulatory.clearancePathway} {d.regulatory.clearanceNumber && `(${d.regulatory.clearanceNumber})`}
-                        </div>
-                        <div className="text-[11px] text-ink-muted">Cites: {d.regulatory.predicateChain}</div>
+                        {d.tier === 'gold' ? (
+                          <>
+                            <div className="font-mono text-ink font-semibold">
+                              {d.regulatory.clearancePathway}{' '}
+                              {d.regulatory.clearanceNumber && `(${d.regulatory.clearanceNumber})`}
+                            </div>
+                            <div className="text-[11px] text-ink-muted">Cites: {d.regulatory.predicateChain}</div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="font-mono text-ink font-semibold">
+                              {d.regulatory.clearancePathway}
+                            </div>
+                            <div className="text-[11px] text-amber-700 dark:text-amber-300">
+                              510(k) verification in progress
+                            </div>
+                          </>
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -965,12 +1016,20 @@ export default function ReferenceDevicesPage() {
                     <td className="p-3.5 font-semibold text-ink bg-plane/20">Reported Accuracy</td>
                     {displayedDevices.map((d) => (
                       <td key={d.id} className="p-3.5 space-y-1">
-                        {d.regulatory.reportedClearanceResults.slice(0, 2).map((res, i) => (
-                          <div key={i} className="text-[11px]">
-                            <span className="font-medium text-ink">{res.metric}:</span>{' '}
-                            <span className="font-mono font-bold text-series-1">{res.value}</span>
-                          </div>
-                        ))}
+                        {d.tier === 'gold' ? (
+                          d.regulatory.reportedClearanceResults.length > 0 ? (
+                            d.regulatory.reportedClearanceResults.slice(0, 2).map((res, i) => (
+                              <div key={i} className="text-[11px]">
+                                <span className="font-medium text-ink">{res.metric}:</span>{' '}
+                                <span className="font-mono font-bold text-series-1">{res.value}</span>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="text-[11px] text-ink-muted">See audited dossier &amp; citations</div>
+                          )
+                        ) : (
+                          <div className="text-[11px] text-ink-muted">Pending verification</div>
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -1016,7 +1075,9 @@ export default function ReferenceDevicesPage() {
                     {displayedDevices.map((d) => (
                       <td key={d.id} className="p-3.5">
                         <span className="font-mono font-bold text-ink">
-                          ± {d.measurementSd} {domain.primaryUnit}
+                          {d.measurementSd != null
+                            ? `± ${d.measurementSd} ${domain.primaryUnit}`
+                            : 'Not established'}
                         </span>
                       </td>
                     ))}
@@ -1129,12 +1190,16 @@ export default function ReferenceDevicesPage() {
                   <span className="rounded-md bg-series-1/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-series-1">
                     {activeDossierDevice.tier.toUpperCase()} STANDARD
                   </span>
-                  <span className="text-xs text-ink-muted">{activeDossierDevice.model}</span>
-                  {activeDossierDevice.studyInstrument && (
-                    <span className="rounded-md border border-hairline bg-surface px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
-                      Guidance Status: {activeDossierDevice.studyInstrument.reviewStatus}
+                  {activeDossierDevice.tier === 'gold' ? (
+                    <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                      Verified Gold Standard
+                    </span>
+                  ) : (
+                    <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                      Verification in progress
                     </span>
                   )}
+                  <span className="text-xs text-ink-muted">{activeDossierDevice.model}</span>
                 </div>
                 <h3 className="mt-1 text-xl sm:text-2xl font-extrabold text-ink">{activeDossierDevice.name}</h3>
                 <p className="text-xs text-ink-secondary mt-0.5">{activeDossierDevice.tagline}</p>
@@ -1182,44 +1247,69 @@ export default function ReferenceDevicesPage() {
                   <ShieldCheck size={14} className="text-series-1" />
                   1. Regulatory Pedigree &amp; Predicate
                 </h4>
-                <div className="space-y-1.5 text-ink-secondary">
-                  <div className="flex items-center justify-between">
-                    <span className="text-ink font-semibold">Clearance:</span>
-                    <span className="font-mono text-ink">
-                      {activeDossierDevice.regulatory.clearancePathway}
-                      {activeDossierDevice.regulatory.clearanceNumber && (
-                        <a
-                          href={`https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=${activeDossierDevice.regulatory.clearanceNumber}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="ml-1 inline-flex items-center gap-0.5 text-series-1 hover:underline"
-                        >
-                          ({activeDossierDevice.regulatory.clearanceNumber})
-                          <ExternalLink size={10} />
-                        </a>
+                {activeDossierDevice.tier === 'gold' ? (
+                  <div className="space-y-1.5 text-ink-secondary">
+                    <div className="flex items-center justify-between">
+                      <span className="text-ink font-semibold">Clearance:</span>
+                      <span className="font-mono text-ink">
+                        {activeDossierDevice.regulatory.clearancePathway}
+                        {activeDossierDevice.regulatory.clearanceNumber && (
+                          <a
+                            href={`https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=${activeDossierDevice.regulatory.clearanceNumber}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="ml-1 inline-flex items-center gap-0.5 text-series-1 hover:underline"
+                          >
+                            ({activeDossierDevice.regulatory.clearanceNumber})
+                            <ExternalLink size={10} />
+                          </a>
+                        )}
+                      </span>
+                    </div>
+                    {activeDossierDevice.regulatory.productCode &&
+                      activeDossierDevice.regulatory.productCode !== 'None' && (
+                        <div className="flex items-center justify-between">
+                          <span className="text-ink font-semibold">Product Code:</span>
+                          <span className="font-mono text-ink">{activeDossierDevice.regulatory.productCode}</span>
+                        </div>
                       )}
-                    </span>
+                    <div>
+                      <span className="text-ink font-semibold block">Predicate Cited:</span>
+                      <span className="font-mono text-[11px] text-ink">{activeDossierDevice.regulatory.predicateChain}</span>
+                    </div>
+                    {activeDossierDevice.regulatory.clearanceNote && (
+                      <p className="rounded-lg bg-plane p-2 text-[11px] text-ink-secondary border border-hairline">
+                        {activeDossierDevice.regulatory.clearanceNote}
+                      </p>
+                    )}
+                    {activeDossierDevice.regulatory.reportedClearanceResults.length > 0 && (
+                      <div className="pt-1 border-t border-hairline">
+                        <strong className="text-ink block">Reported Accuracy / Criteria:</strong>
+                        <ul className="list-disc pl-4 space-y-1 mt-1">
+                          {activeDossierDevice.regulatory.reportedClearanceResults.map((res, i) => (
+                            <li key={i}>
+                              <span className="font-semibold text-ink">{res.metric}:</span>{' '}
+                              <span className="font-mono font-bold text-series-1">{res.value}</span> ({res.context})
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-ink font-semibold">Product Code:</span>
-                    <span className="font-mono text-ink">{activeDossierDevice.regulatory.productCode}</span>
+                ) : (
+                  <div className="space-y-2 text-ink-secondary">
+                    <div className="flex items-center justify-between">
+                      <span className="text-ink font-semibold">Pathway:</span>
+                      <span className="font-mono text-ink">
+                        {activeDossierDevice.regulatory.clearancePathway}
+                      </span>
+                    </div>
+                    <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                      Silver &amp; Bronze verification in progress — FDA 510(k) numbers, product codes, and clearance
+                      claims are hidden until audited against openFDA and primary sources.
+                    </p>
                   </div>
-                  <div>
-                    <span className="text-ink font-semibold block">Predicate Cited:</span>
-                    <span className="font-mono text-[11px] text-ink">{activeDossierDevice.regulatory.predicateChain}</span>
-                  </div>
-                  <div className="pt-1 border-t border-hairline">
-                    <strong className="text-ink block">Reported Accuracy Clearance:</strong>
-                    <ul className="list-disc pl-4 space-y-1 mt-1">
-                      {activeDossierDevice.regulatory.reportedClearanceResults.map((res, i) => (
-                        <li key={i}>
-                          <span className="font-semibold text-ink">{res.metric}:</span>{' '}
-                          <span className="font-mono font-bold text-series-1">{res.value}</span> ({res.context})
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                )}
               </div>
 
               {/* 2. Data Pipeline */}
@@ -1436,31 +1526,46 @@ export default function ReferenceDevicesPage() {
                   <BookOpen size={15} className="text-series-1" />
                   6. Published Validation Evidence &amp; Noise Floor Provenance
                 </h4>
-                <p className="text-ink-secondary">
-                  <strong className="text-ink">Reference SD Provenance (σ_REF = ± {activeDossierDevice.measurementSd} {domain.primaryUnit}):</strong>{' '}
-                  {activeDossierDevice.studyInstrument.measurementSdSource}
-                </p>
-                <div className="space-y-2 pt-1">
-                  {activeDossierDevice.studyInstrument.validationCitations.map((cit, i) => (
-                    <div key={i} className="rounded-xl border border-hairline bg-plane p-3 space-y-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-bold text-ink">
-                          {cit.authors} ({cit.year}) — <em>{cit.journal}</em>
-                        </span>
-                        {cit.doiOrPmid && (
-                          <span className="font-mono text-[11px] text-series-1">{cit.doiOrPmid}</span>
-                        )}
-                      </div>
-                      <div className="text-ink font-medium">{cit.title}</div>
-                      <div className="text-[11px] text-ink-muted">
-                        <strong>Sample &amp; Protocol:</strong> {cit.sampleSize} • {cit.protocolContext}
-                      </div>
-                      <div className="text-[11px] text-ink-secondary">
-                        <strong>Key Finding:</strong> {cit.reportedResult}
-                      </div>
+                {activeDossierDevice.tier === 'gold' ? (
+                  <>
+                    <p className="text-ink-secondary">
+                      <strong className="text-ink">
+                        Reference SD Provenance (σ_REF ={' '}
+                        {activeDossierDevice.measurementSd != null
+                          ? `± ${activeDossierDevice.measurementSd} ${domain.primaryUnit}`
+                          : 'Not established'}
+                        ):
+                      </strong>{' '}
+                      {activeDossierDevice.studyInstrument.measurementSdSource}
+                    </p>
+                    <div className="space-y-2 pt-1">
+                      {activeDossierDevice.studyInstrument.validationCitations.map((cit, i) => (
+                        <div key={i} className="rounded-xl border border-hairline bg-plane p-3 space-y-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-bold text-ink">
+                              {cit.authors} ({cit.year}) — <em>{cit.journal}</em>
+                            </span>
+                            {cit.doiOrPmid && (
+                              <span className="font-mono text-[11px] text-series-1">{cit.doiOrPmid}</span>
+                            )}
+                          </div>
+                          <div className="text-ink font-medium">{cit.title}</div>
+                          <div className="text-[11px] text-ink-muted">
+                            <strong>Sample &amp; Protocol:</strong> {cit.sampleSize} • {cit.protocolContext}
+                          </div>
+                          <div className="text-[11px] text-ink-secondary">
+                            <strong>Key Finding:</strong> {cit.reportedResult}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </>
+                ) : (
+                  <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                    Silver &amp; Bronze verification in progress — primary citations and noise floor
+                    provenance are hidden until audited against openFDA and published literature.
+                  </p>
+                )}
               </div>
             )}
 
@@ -1494,9 +1599,13 @@ export default function ReferenceDevicesPage() {
               <span className="text-xs text-ink-muted">
                 Reference SD:{' '}
                 <strong className="font-mono text-ink">
-                  ± {activeDossierDevice.measurementSd} {domain.primaryUnit}
-                </strong>{' '}
-                (Repeatability Limit: {activeDossierDevice.repeatabilityLimit} {domain.primaryUnit})
+                  {activeDossierDevice.measurementSd != null
+                    ? `± ${activeDossierDevice.measurementSd} ${domain.primaryUnit}`
+                    : 'Not established'}
+                </strong>
+                {activeDossierDevice.repeatabilityLimit != null && (
+                  <> (Repeatability Limit: {activeDossierDevice.repeatabilityLimit} {domain.primaryUnit})</>
+                )}
               </span>
               <button
                 type="button"

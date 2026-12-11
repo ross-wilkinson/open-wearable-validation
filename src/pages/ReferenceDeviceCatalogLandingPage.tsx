@@ -96,7 +96,7 @@ export default function ReferenceDeviceCatalogLandingPage() {
         <div className="flex flex-col gap-4 max-w-4xl">
           <div className="inline-flex items-center gap-2 self-start rounded-full border border-hairline bg-plane px-3.5 py-1 text-xs font-semibold text-series-1 shadow-2xs">
             <Sparkles size={13} aria-hidden />
-            <span>Open-Source Biometric Reference Ecosystem</span>
+            <span>12 Verified Gold-Standard Devices &middot; Silver &amp; Bronze verification in progress</span>
           </div>
 
           <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl lg:text-5xl leading-tight">
@@ -167,8 +167,8 @@ export default function ReferenceDeviceCatalogLandingPage() {
         <div className="grid gap-5 md:grid-cols-3">
           <div className="rounded-2xl border border-amber-500/30 bg-surface p-5 space-y-3 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-700">
-                Gold Standard
+              <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                Gold Standard &middot; 12 Verified
               </span>
               <span className="font-mono text-xs font-bold text-ink-muted">σ_REF ≈ 0</span>
             </div>
@@ -178,15 +178,15 @@ export default function ReferenceDeviceCatalogLandingPage() {
               12-lead telemetry ECG, Level 1 in-lab Polysomnography). Essential for pivotal FDA submissions and
               non-inferiority claims.
             </p>
-            <div className="text-[11px] font-medium text-amber-800 bg-amber-500/5 p-2 rounded-lg border border-amber-500/10">
-              ✓ Zero reference noise penalty; maximum regulatory credibility; highest operational CapEx.
+            <div className="text-[11px] font-medium text-amber-800 dark:text-amber-300 bg-amber-500/5 p-2 rounded-lg border border-amber-500/10">
+              ✓ Audited against openFDA &amp; primary citations; highest regulatory credibility.
             </div>
           </div>
 
           <div className="rounded-2xl border border-blue-500/30 bg-surface p-5 space-y-3 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="rounded-md border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
-                Silver Standard
+              <span className="rounded-md border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                Silver Standard &middot; In Review
               </span>
               <span className="font-mono text-xs font-bold text-ink-muted">σ_REF &gt; 0</span>
             </div>
@@ -195,15 +195,15 @@ export default function ReferenceDeviceCatalogLandingPage() {
               Continuous hospital-grade monitors or ambulatory research instruments (e.g. Masimo Radical-7,
               Cosmed K5, Biopac MP160). Enables real-world testing and dynamic exercise protocols outside ICUs.
             </p>
-            <div className="text-[11px] font-medium text-blue-800 bg-blue-500/5 p-2 rounded-lg border border-blue-500/10">
-              ⚠️ Introduces reference noise floor; requires inflating target sample size n to protect power.
+            <div className="text-[11px] font-medium text-blue-800 dark:text-blue-300 bg-blue-500/5 p-2 rounded-lg border border-blue-500/10">
+              Verification in progress — unverified 510(k) fields hidden pending sign-off.
             </div>
           </div>
 
           <div className="rounded-2xl border border-orange-500/30 bg-surface p-5 space-y-3 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="rounded-md border border-orange-500/30 bg-orange-500/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-orange-700">
-                Bronze Standard
+              <span className="rounded-md border border-orange-500/30 bg-orange-500/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-orange-700 dark:text-orange-300">
+                Bronze Standard &middot; In Review
               </span>
               <span className="font-mono text-xs font-bold text-ink-muted">High Noise Floor</span>
             </div>
@@ -212,8 +212,8 @@ export default function ReferenceDeviceCatalogLandingPage() {
               Commercial smartwatches and chest straps (e.g. Apple Watch, WHOOP, Polar H10). High convenience
               and zero subject burden, but subject to proprietary firmware drift and black-box algorithms.
             </p>
-            <div className="text-[11px] font-medium text-orange-800 bg-orange-500/5 p-2 rounded-lg border border-orange-500/10">
-              ❌ Unacceptable for FDA pivotal claims; ideal for early pilot screening and exploratory studies.
+            <div className="text-[11px] font-medium text-orange-800 dark:text-orange-300 bg-orange-500/5 p-2 rounded-lg border border-orange-500/10">
+              Verification in progress — unsuitable for FDA pivotal claims; pilot screening only.
             </div>
           </div>
         </div>

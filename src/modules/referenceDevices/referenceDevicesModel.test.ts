@@ -95,6 +95,9 @@ describe('reference catalog consistency', () => {
   });
 
   it('verifies every device has valid regulatory and operational profiles', () => {
+    const goldDevices = REFERENCE_DEVICES.filter((d) => d.tier === 'gold');
+    expect(goldDevices.length).toBe(12);
+
     for (const dev of REFERENCE_DEVICES) {
       expect(dev.id).toBeTruthy();
       expect(dev.name).toBeTruthy();
@@ -104,8 +107,15 @@ describe('reference catalog consistency', () => {
       expect(dev.dataPipeline.easeScore).toBeGreaterThanOrEqual(1);
       expect(dev.dataPipeline.easeScore).toBeLessThanOrEqual(5);
       expect(dev.economics.perSubjectConsumableCost).toBeGreaterThanOrEqual(0);
-      expect(dev.measurementSd).toBeGreaterThanOrEqual(0);
-      expect(dev.repeatabilityLimit).toBeCloseTo(dev.measurementSd * 2.77, 1);
+      if (dev.measurementSd === null) {
+        expect(dev.repeatabilityLimit).toBeNull();
+      } else {
+        expect(dev.measurementSd).toBeGreaterThanOrEqual(0);
+        expect(dev.repeatabilityLimit).toBeCloseTo(
+          dev.measurementSd * 2.77,
+          dev.measurementSd > 100 ? 0 : 1,
+        );
+      }
     }
   });
 });

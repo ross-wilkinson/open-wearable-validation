@@ -14,12 +14,32 @@ describe('ReferenceDevicesPage', () => {
     ).toBeInTheDocument();
 
     expect(screen.getByText(/PROTOCOL STUDIO • TOOL 00/i)).toBeInTheDocument();
+    expect(screen.getByText(/12 Verified Gold-Standard Devices/i)).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Radiometer ABL90 FLEX CO-Oximeter/i }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Masimo Radical-7 with SET/i }),
     ).toBeInTheDocument();
+    // Unverified Silver 510(k) numbers must remain hidden
+    expect(screen.queryByText(/K170564/)).not.toBeInTheDocument();
+  });
+
+  it('displays Not established for unverified Gold noise floor and hides Silver 510(k) in dossier modal', () => {
+    renderWithStudy(<ReferenceDevicesPage />);
+
+    const fullDossierButtons = screen.getAllByRole('button', { name: /full dossier/i });
+    // First SpO2 device is Radiometer ABL90 FLEX (Gold)
+    fireEvent.click(fullDossierButtons[0]!);
+    expect(screen.getAllByText(/K092686/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Not established/i).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /close dossier/i }));
+
+    // Second SpO2 device is Masimo Radical-7 (Silver)
+    fireEvent.click(fullDossierButtons[1]!);
+    expect(screen.queryByText(/K170564/)).not.toBeInTheDocument();
+    expect(screen.getByText(/FDA 510\(k\) numbers, product codes, and clearance claims are hidden/i)).toBeInTheDocument();
   });
 
   it('switches between biometric feature domains', () => {
