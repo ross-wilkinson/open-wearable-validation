@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithStudy } from '../../test/renderWithStudy.tsx';
 import ReferenceDevicesPage from './ReferenceDevicesPage.tsx';
@@ -56,11 +56,44 @@ describe('ReferenceDevicesPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /heart rate & hrv/i }));
     expect(comparatorSelect.value).toBe('ge-seer-1000');
 
-    // Selecting an unverified Silver option warns clearly and does not expose unverified SD/cost
+    // A verified Silver device with no established SD says so, and never shows the removed 0.35 bpm value
     fireEvent.change(comparatorSelect, { target: { value: 'bittium-faros-180' } });
-    expect(screen.getByText(/Unverified SILVER comparator/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Unverified SILVER comparator/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/no published SD of differences against Gold/i)).toBeInTheDocument();
     expect(screen.queryByText(/± 0\.35 bpm/)).not.toBeInTheDocument();
+    // Consumables stay hidden until the operational audit
     expect(screen.queryByText(/\$1\.80/)).not.toBeInTheDocument();
+
+    // A verified Silver device with a sourced SD feeds the noise calculation
+    fireEvent.change(comparatorSelect, { target: { value: 'polar-h10' } });
+    expect(screen.getByRole('option', { name: /^\[SILVER\] Polar H10 Heart Rate Strap$/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/± 0\.28 bpm/).length).toBeGreaterThan(0);
+  });
+
+  it('shows verified Silver evidence, failure scenarios and predecessor flags in the dossier', () => {
+    renderWithStudy(<ReferenceDevicesPage />);
+    fireEvent.click(screen.getByRole('button', { name: /heart rate & hrv/i }));
+
+    const polarCard = screen.getByRole('heading', { name: /Polar H10 Heart Rate Strap/i }).closest('div.group');
+    expect(polarCard).not.toBeNull();
+    fireEvent.click(within(polarCard as HTMLElement).getByRole('button', { name: /full dossier/i }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/Evidence verified 2026-12-11/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Known Failure Scenarios/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Swimming and water immersion/i)).toBeInTheDocument();
+    expect(within(dialog).getAllByText(/Not validated/).length).toBeGreaterThan(0);
+    expect(within(dialog).getAllByText(/10\.3390\/s22176536/).length).toBeGreaterThan(0);
+    // The misquoted RMSSD figure is gone
+    expect(within(dialog).queryByText(/-0\.38 ms/)).not.toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: /close dossier/i }));
+
+    const farosCard = screen.getByRole('heading', { name: /Bittium Faros 180 \/ 360/i }).closest('div.group');
+    fireEvent.click(within(farosCard as HTMLElement).getByRole('button', { name: /full dossier/i }));
+    const farosDialog = screen.getByRole('dialog');
+    expect(within(farosDialog).getAllByText(/K143032/).length).toBeGreaterThan(0);
+    expect(within(farosDialog).queryByText(/K161882 —/)).not.toBeInTheDocument();
+    expect(within(farosDialog).getByText(/Tested model: Faros 360/i)).toBeInTheDocument();
   });
 
   it('displays Not established for unverified Gold noise floor and hides Silver 510(k) in dossier modal', () => {

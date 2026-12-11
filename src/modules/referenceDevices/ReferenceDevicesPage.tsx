@@ -31,8 +31,13 @@ import SelectField from '../../components/common/SelectField.tsx';
 import NextSteps from '../../app/study/NextSteps.tsx';
 import { useStudy } from '../../app/study/StudyContext.tsx';
 import { BLAND_ALTMAN_1999, ISO_80601_2_61, ISO_81060_2 } from '../../content/citations.ts';
-import type { FeatureDomainId, ReferenceDevice, ReferenceTier } from '../../content/referenceDevices/types.ts';
-import { FEATURE_DOMAINS } from '../../content/referenceDevices/catalog.ts';
+import type {
+  FailureScenarioStatus,
+  FeatureDomainId,
+  ReferenceDevice,
+  ReferenceTier,
+} from '../../content/referenceDevices/types.ts';
+import { FEATURE_DOMAINS, REFERENCE_DEVICES, isEvidenceVerified } from '../../content/referenceDevices/catalog.ts';
 import {
   calculateReferenceNoiseImpact,
   calculateStudyConsumableBudget,
@@ -49,6 +54,23 @@ import {
   STUDY_ARCHETYPE_PRESETS,
   type ProtocolConstraints,
 } from './referenceDevicesModel.ts';
+
+const GOLD_DEVICE_COUNT = REFERENCE_DEVICES.filter((d) => d.tier === 'gold').length;
+const NON_GOLD_VERIFIED_COUNT = REFERENCE_DEVICES.filter(
+  (d) => d.tier !== 'gold' && isEvidenceVerified(d),
+).length;
+
+const FAILURE_STATUS_LABEL: Record<FailureScenarioStatus, string> = {
+  documented: 'Documented failure',
+  'not-validated': 'Not validated',
+  'outside-cleared-use': 'Outside cleared use',
+};
+
+const FAILURE_STATUS_CLASS: Record<FailureScenarioStatus, string> = {
+  documented: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300',
+  'not-validated': 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+  'outside-cleared-use': 'border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300',
+};
 
 const TIER_OPTIONS = [
   { value: 'all', label: 'All Standards (Gold, Silver, Bronze)' },
@@ -182,8 +204,10 @@ export default function ReferenceDevicesPage() {
     );
   }, [domainDevices, selectedRefDeviceId]);
 
-  const isVerifiedComparator = selectedRefDevice?.tier === 'gold';
+  const isVerifiedComparator = selectedRefDevice ? isEvidenceVerified(selectedRefDevice) : false;
   const effectiveRefSd = isVerifiedComparator ? (selectedRefDevice?.measurementSd ?? 0) : 0;
+  // Economics are audited separately from evidence; only Gold economics are verified so far.
+  const isCostVerifiedComparator = selectedRefDevice?.tier === 'gold';
 
   // Statistical inflation calculation
   const noiseImpact = useMemo(() => {
@@ -193,11 +217,11 @@ export default function ReferenceDevicesPage() {
   // Consumables calculation (only for verified Gold comparators)
   const consumableBudget = useMemo(() => {
     const cost =
-      isVerifiedComparator && selectedRefDevice
+      isCostVerifiedComparator && selectedRefDevice
         ? selectedRefDevice.economics.perSubjectConsumableCost
         : 0;
     return calculateStudyConsumableBudget(noiseImpact.adjustedN, cost);
-  }, [noiseImpact.adjustedN, isVerifiedComparator, selectedRefDevice]);
+  }, [noiseImpact.adjustedN, isCostVerifiedComparator, selectedRefDevice]);
 
   // Variance breakdown percentages
   const varianceBreakdown = useMemo(() => {
@@ -322,13 +346,12 @@ export default function ReferenceDevicesPage() {
               value={selectedRefDeviceId}
               options={domainDevices.map((d) => ({
                 value: d.id,
-                label:
-                  d.tier === 'gold'
-                    ? `[GOLD] ${d.name}`
-                    : `[${d.tier.toUpperCase()} — Unverified] ${d.name}`,
+                label: isEvidenceVerified(d)
+                  ? `[${d.tier.toUpperCase()}] ${d.name}`
+                  : `[${d.tier.toUpperCase()} — Unverified] ${d.name}`,
               }))}
               onChange={(val) => setSelectedRefDeviceId(val)}
-              hint="Defaults to verified Gold standard; Silver/Bronze values await primary audit."
+              hint="Defaults to the verified Gold standard. Silver and Bronze values appear once their evidence is audited."
             />
 
             <NumberField
@@ -395,7 +418,9 @@ export default function ReferenceDevicesPage() {
               </div>
               {isVerifiedComparator && selectedRefDevice?.measurementSd == null && (
                 <p className="text-[10px] text-ink-muted leading-snug">
-                  Not established (assumed ≈ 0 for gold-standard reference) — 0 added noise penalty.
+                  {selectedRefDevice?.tier === 'gold'
+                    ? 'Not established (assumed ≈ 0 for gold-standard reference) — 0 added noise penalty.'
+                    : 'Not established — no published SD of differences against Gold, so 0 added noise penalty is applied and the true penalty is unknown.'}
                 </p>
               )}
               {!isVerifiedComparator && selectedRefDevice && (
@@ -465,7 +490,7 @@ export default function ReferenceDevicesPage() {
                 <DollarSign size={14} className="text-emerald-600 dark:text-emerald-400" />
                 Consumables Estimate
               </span>
-              {isVerifiedComparator ? (
+              {isCostVerifiedComparator ? (
                 <span className="font-mono font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">
                   ${consumableBudget.totalConsumableCostUsd.toLocaleString()}
                 </span>
@@ -476,15 +501,15 @@ export default function ReferenceDevicesPage() {
               )}
             </div>
             <p className="text-[11px] text-ink-muted leading-relaxed">
-              {isVerifiedComparator ? (
+              {isCostVerifiedComparator ? (
                 <>
                   Based on ${selectedRefDevice?.economics.perSubjectConsumableCost.toFixed(2)}/subject across{' '}
                   {consumableBudget.totalKitsNeeded} kits ({noiseImpact.adjustedN} subjects + 15% attrition buffer).
                 </>
               ) : (
                 <>
-                  Per-subject consumable pricing for unverified Silver &amp; Bronze comparators is hidden until
-                  primary-source audit sign-off.
+                  Per-subject consumable pricing for Silver &amp; Bronze comparators is hidden until the
+                  operational audit (costs, consumables, pipeline) is signed off.
                 </>
               )}
             </p>
@@ -544,9 +569,10 @@ export default function ReferenceDevicesPage() {
           className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-ink-secondary flex flex-wrap items-center justify-between gap-2"
         >
           <div>
-            <strong className="text-ink">12 Verified Gold-Standard Devices</strong> &middot; Silver &amp; Bronze verification in progress.{' '}
+            <strong className="text-ink">{GOLD_DEVICE_COUNT} Verified Gold-Standard Devices</strong> &middot;{' '}
+            {NON_GOLD_VERIFIED_COUNT} Silver &amp; Bronze devices with verified evidence &middot; the rest in progress.{' '}
             <span className="text-ink-muted">
-              Gold-tier FDA clearances and primary citations are audited; unverified Silver/Bronze 510(k) fields are hidden until signed off.
+              FDA clearances, citations and noise floors appear once audited; unverified Silver/Bronze fields stay hidden until signed off.
             </span>
           </div>
         </div>
@@ -812,9 +838,9 @@ export default function ReferenceDevicesPage() {
                           >
                             {device.tier} STANDARD
                           </span>
-                          {device.tier === 'gold' ? (
+                          {isEvidenceVerified(device) ? (
                             <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                              Verified
+                              {device.tier === 'gold' ? 'Verified' : 'Evidence verified'}
                             </span>
                           ) : (
                             <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
@@ -897,10 +923,10 @@ export default function ReferenceDevicesPage() {
                         <div className="flex flex-col gap-0.5">
                           <span className="text-[11px] text-ink-muted flex items-center gap-1 font-medium">
                             <ShieldCheck size={13} className="text-series-1 shrink-0" />
-                            {device.tier === 'gold' ? 'Regulatory & Predicate:' : 'Regulatory Audit:'}
+                            {isEvidenceVerified(device) ? 'Regulatory & Predicate:' : 'Regulatory Audit:'}
                           </span>
-                          <span className="font-mono text-[11px] font-semibold text-ink pl-4 break-words">
-                            {device.tier === 'gold'
+                          <span className="font-mono text-[11px] font-semibold text-ink pl-4 break-words line-clamp-3">
+                            {isEvidenceVerified(device)
                               ? device.regulatory.clearanceNumber
                                 ? `${device.regulatory.clearanceNumber} — ${device.regulatory.predicateChain}`
                                 : device.regulatory.predicateChain
@@ -927,7 +953,7 @@ export default function ReferenceDevicesPage() {
                             <Scale size={13} className="text-emerald-600 dark:text-emerald-400 self-center shrink-0" />
                             <span>Noise Floor:</span>
                           </span>
-                          {device.tier === 'gold' ? (
+                          {isEvidenceVerified(device) ? (
                             <span className="font-mono text-[11px] font-bold text-ink text-right">
                               {device.measurementSd != null
                                 ? `± ${device.measurementSd} ${domain.primaryUnit}`
@@ -1049,7 +1075,7 @@ export default function ReferenceDevicesPage() {
                     <td className="p-3.5 font-semibold text-ink bg-plane/20">Clearance &amp; Predicate</td>
                     {displayedDevices.map((d) => (
                       <td key={d.id} className="p-3.5 space-y-1">
-                        {d.tier === 'gold' ? (
+                        {isEvidenceVerified(d) ? (
                           <>
                             <div className="font-mono text-ink font-semibold">
                               {d.regulatory.clearancePathway}{' '}
@@ -1075,7 +1101,7 @@ export default function ReferenceDevicesPage() {
                     <td className="p-3.5 font-semibold text-ink bg-plane/20">Reported Accuracy</td>
                     {displayedDevices.map((d) => (
                       <td key={d.id} className="p-3.5 space-y-1">
-                        {d.tier === 'gold' ? (
+                        {isEvidenceVerified(d) ? (
                           d.regulatory.reportedClearanceResults.length > 0 ? (
                             d.regulatory.reportedClearanceResults.slice(0, 2).map((res, i) => (
                               <div key={i} className="text-[11px]">
@@ -1139,7 +1165,7 @@ export default function ReferenceDevicesPage() {
                     <td className="p-3.5 font-semibold text-ink bg-plane/20">Reference Noise Floor</td>
                     {displayedDevices.map((d) => (
                       <td key={d.id} className="p-3.5">
-                        {d.tier === 'gold' ? (
+                        {isEvidenceVerified(d) ? (
                           <span className="font-mono font-bold text-ink">
                             {d.measurementSd != null
                               ? `± ${d.measurementSd} ${domain.primaryUnit}`
@@ -1251,7 +1277,12 @@ export default function ReferenceDevicesPage() {
       {/* Full Spec Sheet & Study Instrument Dossier Modal */}
       {activeDossierDevice && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-3 sm:p-4 backdrop-blur-xs">
-          <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-hairline bg-plane p-5 sm:p-8 shadow-2xl space-y-6">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${activeDossierDevice.name} dossier`}
+            className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-hairline bg-plane p-5 sm:p-8 shadow-2xl space-y-6"
+          >
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-hairline pb-4 sticky top-0 bg-plane z-10 pt-1">
               <div>
@@ -1259,9 +1290,11 @@ export default function ReferenceDevicesPage() {
                   <span className="rounded-md bg-series-1/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-series-1">
                     {activeDossierDevice.tier.toUpperCase()} STANDARD
                   </span>
-                  {activeDossierDevice.tier === 'gold' ? (
+                  {isEvidenceVerified(activeDossierDevice) ? (
                     <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                      Verified Gold Standard
+                      {activeDossierDevice.tier === 'gold'
+                        ? 'Verified Gold Standard'
+                        : `Evidence verified ${activeDossierDevice.evidenceVerifiedOn ?? ''}`.trim()}
                     </span>
                   ) : (
                     <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
@@ -1316,7 +1349,7 @@ export default function ReferenceDevicesPage() {
                   <ShieldCheck size={14} className="text-series-1" />
                   1. Regulatory Pedigree &amp; Predicate
                 </h4>
-                {activeDossierDevice.tier === 'gold' ? (
+                {isEvidenceVerified(activeDossierDevice) ? (
                   <div className="space-y-1.5 text-ink-secondary">
                     <div className="flex items-center justify-between">
                       <span className="text-ink font-semibold">Clearance:</span>
@@ -1601,7 +1634,7 @@ export default function ReferenceDevicesPage() {
                   <BookOpen size={15} className="text-series-1" />
                   6. Published Validation Evidence &amp; Noise Floor Provenance
                 </h4>
-                {activeDossierDevice.tier === 'gold' ? (
+                {isEvidenceVerified(activeDossierDevice) ? (
                   <>
                     <p className="text-ink-secondary">
                       <strong className="text-ink">
@@ -1631,6 +1664,11 @@ export default function ReferenceDevicesPage() {
                           <div className="text-[11px] text-ink-secondary">
                             <strong>Key Finding:</strong> {cit.reportedResult}
                           </div>
+                          {cit.testedModel && (
+                            <div className="inline-block rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                              Tested model: {cit.testedModel}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -1643,6 +1681,41 @@ export default function ReferenceDevicesPage() {
                 )}
               </div>
             )}
+
+            {/* Section 7: Known Failure Scenarios */}
+            {isEvidenceVerified(activeDossierDevice) &&
+              activeDossierDevice.failureScenarios &&
+              activeDossierDevice.failureScenarios.length > 0 && (
+                <div className="rounded-2xl border border-hairline bg-surface p-5 space-y-3 text-xs">
+                  <h4 className="font-bold text-ink flex items-center gap-1.5 text-sm">
+                    <AlertTriangle size={15} className="text-series-1" />
+                    7. Known Failure Scenarios &amp; Untested Conditions
+                  </h4>
+                  <p className="text-[11px] text-ink-muted leading-relaxed">
+                    Tasks, settings and cohorts where this device has failed in published work, lacks agreement
+                    evidence, or falls outside its cleared use. Check these against your protocol before you
+                    choose it as the reference.
+                  </p>
+                  <ul className="space-y-2">
+                    {activeDossierDevice.failureScenarios.map((fs, i) => (
+                      <li key={i} className="rounded-xl border border-hairline bg-plane p-3 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${FAILURE_STATUS_CLASS[fs.status]}`}
+                          >
+                            {FAILURE_STATUS_LABEL[fs.status]}
+                          </span>
+                          <span className="font-bold text-ink">{fs.scenario}</span>
+                        </div>
+                        <div className="text-ink-secondary leading-relaxed">{fs.detail}</div>
+                        <div className="text-[11px] text-ink-muted">
+                          <strong>Source:</strong> {fs.source}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
             {/* Strengths & Limitations */}
             <div className="grid gap-4 sm:grid-cols-2 text-xs">
@@ -1673,7 +1746,7 @@ export default function ReferenceDevicesPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-hairline pt-4">
               <span className="text-xs text-ink-muted">
                 Reference SD:{' '}
-                {activeDossierDevice.tier === 'gold' ? (
+                {isEvidenceVerified(activeDossierDevice) ? (
                   <>
                     <strong className="font-mono text-ink">
                       {activeDossierDevice.measurementSd != null

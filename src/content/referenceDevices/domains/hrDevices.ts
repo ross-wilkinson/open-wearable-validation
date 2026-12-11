@@ -144,16 +144,15 @@ export const HR_DEVICES: ReferenceDevice[] = [
       'The premier research-grade wearable ECG patch in digital health. Mounts directly on standard snap electrodes or adhesive chest patches, recording uncompressed ECG at up to 1000 Hz alongside synchronized 3-axis acceleration.',
     regulatory: {
       clearancePathway: '510(k)',
-      clearanceNumber: 'K161882',
-      productCode: 'MWI',
-      regulationNumber: '21 CFR 870.2800',
-      predicateChain: 'Mortara H3+ Holter Recorder (K022838)',
-      consensusStandards: ['IEC 60601-1', 'IEC 60601-2-47:2012', 'ANSI/AAMI EC13'],
-      reportedClearanceResults: [
-        { metric: 'Equivalence to Predicate', value: 'r > 0.999', context: 'ECG morphology and QRS timing vs Mortara H3+' },
-        { metric: 'Bland-Altman HR Bias', value: '0.04 bpm', context: 'Paired resting and ambulatory Holter recordings' },
-        { metric: 'Limits of Agreement', value: '± 0.8 bpm', context: 'Ambulatory Holter evaluation across 24 hours' },
-      ],
+      clearanceNumber: 'K143032',
+      productCode: 'DXH',
+      regulationNumber: '21 CFR 870.2920',
+      predicateChain:
+        'Cites predicate K131699 (Mega Electronics, 2015; the summary names the eMotion Faros 90/180/360 modules). The later Faros Mobile system, K182030 (Bittium, 2018, MLO, 21 CFR 870.2800), cites Cardiospy K140847 with K143032 as a reference device.',
+      consensusStandards: ['EN 60601-1:2006', 'EN 60601-1-2:2007', 'EN 60601-2-25:1999', 'ISO 10993-1:2003'],
+      reportedClearanceResults: [],
+      clearanceNote:
+        'Neither 510(k) summary reports heart-rate agreement figures; both rest on bench and standards testing. K182030 is contraindicated for patients who need attended, in-hospital monitoring for life-threatening arrhythmias and for pediatric patients under 10 kg.',
     },
     dataPipeline: {
       fileFormats: ['EDF+ (European Data Format)', 'Raw CSV', 'ASCII'],
@@ -165,7 +164,7 @@ export const HR_DEVICES: ReferenceDevice[] = [
       rawSignalAccess: true,
     },
     synchronization: {
-      nativeSamplingRate: '1000 Hz, 500 Hz, or 250 Hz (user-selectable)',
+      nativeSamplingRate: 'User-selectable, 100–1000 Hz (Faros 180 and 360, per the K143032 summary)',
       auxiliaryStreams: ['3-axis accelerometer (100 Hz)', 'Skin temperature', 'Battery voltage'],
       syncHardware: ['Double-tap tap-marker detection', 'NTP host time synchronization on mount'],
       clockDriftPpm: 20,
@@ -205,8 +204,31 @@ export const HR_DEVICES: ReferenceDevice[] = [
       'Chest hair must be shaved; applying snap patches over chest hair leads to high motion artifact when arm swing shifts pectoral muscles.',
       'Be sure to set the Faros internal clock via Faros Manager immediately before disembarking to the clinical floor to minimize drift.',
     ],
-    measurementSd: 0.35,
-    repeatabilityLimit: 0.97,
+    failureScenarios: [
+      {
+        scenario: 'Beat-to-beat timing at fine resolution',
+        status: 'documented',
+        detail:
+          'Bläsing et al. (2022) observed unsteady fluctuations in the Faros sampling frequency. Check the effective sample rate in each file before using RR intervals for HRV or pulse-transit-time work.',
+        source: 'Bläsing et al. 2022, PLOS ONE, doi 10.1371/journal.pone.0274994 (tested the Faros 360)',
+      },
+      {
+        scenario: 'Heart-rate agreement against a Gold reference',
+        status: 'not-validated',
+        detail:
+          'No published Bland–Altman comparison of Faros heart rate against a Gold-tier ECG was found. The only peer-reviewed evidence is beat detection on the sibling Faros 360 (n = 13).',
+        source: 'PubMed search, 2026-12-11; FDA summaries K143032 and K182030 contain no HR agreement data',
+      },
+      {
+        scenario: 'Attended in-hospital monitoring of life-threatening arrhythmias; infants under 10 kg',
+        status: 'outside-cleared-use',
+        detail: 'Both are listed contraindications for the Faros Mobile system.',
+        source: 'FDA 510(k) K182030 summary',
+      },
+    ],
+    evidenceVerifiedOn: '2026-12-11',
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'adhesive_patch',
       typicalBatteryLife: 'Up to 7–8 days (at 250 Hz ECG / 25 Hz Accel) or 3–4 days (at 1000 Hz ECG / 100 Hz Accel)',
@@ -247,18 +269,21 @@ export const HR_DEVICES: ReferenceDevice[] = [
       },
       validationCitations: [
         {
-          authors: 'FDA 510(k) K161882 Summary (Mega Electronics / Bittium Biosignals)',
-          year: 2016,
-          title: 'Faros 180 / 360 Ambulatory ECG Monitor 510(k) Premarket Notification',
-          journal: 'U.S. Food and Drug Administration CDRH Database',
-          doiOrPmid: 'K161882',
-          sampleSize: 'IEC 60601-2-47 clinical & bench equivalence vs. Mortara H3+ predicate',
-          protocolContext: '24-hour ambulatory Holter ECG comparison',
-          reportedResult: 'Diagnostic waveform equivalence r > 0.999; 24h ambulatory HR limits of agreement ± 0.8 bpm (SD ≈ 0.35–0.40 bpm).',
+          authors: 'Bläsing et al.',
+          year: 2022,
+          title:
+            'ECG performance in simultaneous recordings of five wearable devices using a new morphological noise-to-signal index and Smith-Waterman-based RR interval comparisons',
+          journal: 'PLOS ONE',
+          doiOrPmid: '10.1371/journal.pone.0274994',
+          sampleSize: 'n = 13',
+          protocolContext: 'Simultaneous recordings from five wearable ECG devices; beat detection and RR interval comparison',
+          reportedResult:
+            'Faros 360 beat detection PPV 1.000, false-negative rate 0.003 (5 false and 19 misplaced beats), the best of the five devices. Authors note unsteady fluctuations in the Faros sampling frequency.',
+          testedModel: 'Faros 360 (3-channel sibling of the Faros 180)',
         },
       ],
       measurementSdSource:
-        'Derived from FDA 510(k) K161882 ambulatory equivalence testing against Mortara H3+ (24h HR LoA ± 0.8 bpm => SD ≈ 0.35 bpm).',
+        'Not established. No published heart-rate SD of differences against a Gold-tier ECG was found, and the FDA summaries (K143032, K182030) report no agreement data. The earlier value of 0.35 bpm cited a 510(k) number (K161882) that belongs to another company and was removed.',
       reviewStatus: 'draft',
     },
   },
@@ -274,16 +299,18 @@ export const HR_DEVICES: ReferenceDevice[] = [
       'A single-use, peel-and-stick clinical biosensor patch worn on the upper left chest for 7 days (168 hours). Streams continuous single-lead ECG, beat-to-beat R-R intervals, respiratory rate, skin temperature, and posture/fall events to a provisioned relay phone or cloud portal.',
     regulatory: {
       clearancePathway: '510(k)',
-      clearanceNumber: 'K180603',
-      productCode: 'DRT',
-      regulationNumber: '21 CFR 870.2300',
-      predicateChain: 'VitalConnect HealthPatch MD (K142765) & VitalPatch (K152139)',
-      consensusStandards: ['IEC 60601-1', 'IEC 60601-2-47', 'ANSI/AAMI EC13'],
+      clearanceNumber: 'K190916',
+      productCode: 'DRG',
+      regulationNumber: '21 CFR 870.2910',
+      predicateChain:
+        'VitalConnect clearance chain: K141167 (2014) → K152139 (2015, HealthPatch MD and VitalPatch) → K163453 (2017, wear 96 → 120 h) → K183078 (2019, adds body temperature) → K190916 (2019, VitalPatch 7D, 168 h) → K192757 (2020, removes the pacemaker contraindication).',
+      consensusStandards: ['IEC 60601-1-2', 'IEC 60601-1-11', 'IEC 60601-2-25', 'IEC 60601-2-47', 'ISO 10993-1:2009'],
       reportedClearanceResults: [
-        { metric: 'Heart Rate Accuracy', value: 'MAE < 1.5 bpm', context: 'Continuous ambulatory ECG monitoring across 30–200 bpm' },
-        { metric: 'Respiratory Rate Accuracy', value: '± 1.8 brpm', context: 'ECG-derived respiration + chest accelerometer vs capnography' },
-        { metric: 'Wear Duration', value: '168 hours (7 days)', context: 'Continuous single-patch clinical validation' },
+        { metric: 'ECG sampling rate', value: '125 Hz', context: 'Bipolar single-lead ECG, per the 510(k) summaries' },
+        { metric: 'Wear duration', value: '168 hours (7 days)', context: 'K190916, VitalPatch 7D' },
       ],
+      clearanceNote:
+        'The 510(k) summaries report no heart-rate agreement figures. Not intended for critical care patients. Since K192757 it may be used with ISO 14117 / ANSI/AAMI PC69-compliant pacemakers, but heart rate variability, R-R interval and respiratory rate are not intended for patients with pacemakers.',
     },
     dataPipeline: {
       fileFormats: ['JSON / CSV via VitalCloud Research API', 'EDF / HL7 clinical streams'],
@@ -334,8 +361,46 @@ export const HR_DEVICES: ReferenceDevice[] = [
       'Relay proximity: if the participant leaves the relay phone in the bedroom while walking to the kitchen or garden, live streaming buffers locally and can overflow if disconnected for > 10 hours.',
       'Hydrocolloid edge roll: showering without patting the patch dry causes the edges to lift after day 5.',
     ],
-    measurementSd: 0.65,
-    repeatabilityLimit: 1.8,
+    failureScenarios: [
+      {
+        scenario: 'Postural transitions (sit-to-stand)',
+        status: 'documented',
+        detail:
+          'Heart-rate agreement widens to a bias of 1.92 bpm with 95% LoA −8.75 to 12.59 bpm, against −3.8 to 4.42 bpm at rest.',
+        source: 'Morgado Areia et al. 2021, J Med Internet Res, doi 10.2196/27547 (n = 29)',
+      },
+      {
+        scenario: 'Exercise and daily-life activity',
+        status: 'documented',
+        detail:
+          'During stationary cycling the HR LoA were −13.3 to 13.5 bpm against a mobile ECG (the reference itself had dropouts). A 2026 hypoxia study concludes the patch is best used at rest and in minimal movement.',
+        source:
+          'Haveman et al. 2022, JMIR Form Res, doi 10.2196/30863 (n = 20); Bondi et al. 2026, Exp Physiol, doi 10.1113/EP093718',
+      },
+      {
+        scenario: 'Respiratory rate as an endpoint',
+        status: 'documented',
+        detail:
+          'Respiratory rate was consistently underestimated during seated tasks (bias −1.68 to −2.43 rpm, r = 0.53–0.74); postoperative correlations were 0.08–0.16.',
+        source:
+          'Morgado Areia et al. 2021, doi 10.2196/27547; van Melzen et al. 2024, Sensors, doi 10.3390/s24196379 (n = 60)',
+      },
+      {
+        scenario: 'Built-in ECG rhythm alarms',
+        status: 'documented',
+        detail: 'ECG alarms raised during physical testing were judged mostly false or highly uncertain, likely from noise and artifact.',
+        source: 'Bondi et al. 2026, Exp Physiol, doi 10.1113/EP093718',
+      },
+      {
+        scenario: 'Critical care patients; HRV, R-R and respiratory rate in patients with pacemakers',
+        status: 'outside-cleared-use',
+        detail: 'Excluded by the cleared indications for use.',
+        source: 'FDA 510(k) K190916 and K192757 summaries',
+      },
+    ],
+    evidenceVerifiedOn: '2026-12-11',
+    measurementSd: 2.1,
+    repeatabilityLimit: 5.82,
     studyInstrument: {
       formFactor: 'adhesive_patch',
       typicalBatteryLife: '7 days (168 hours) continuous single-use battery (no charging)',
@@ -376,18 +441,41 @@ export const HR_DEVICES: ReferenceDevice[] = [
       },
       validationCitations: [
         {
-          authors: 'FDA 510(k) K180603 Summary (VitalConnect, Inc.) & Breteler et al.',
-          year: 2020,
-          title: 'VitalPatch Biosensor 510(k) Summary & Clinical Validation of Wireless Patch Sensors in High-Risk Patients',
-          journal: 'U.S. FDA CDRH Database / Anesthesiology',
-          doiOrPmid: '10.1097/ALN.0000000000003029',
-          sampleSize: 'n = 31 high-risk surgical patients (clinical ward comparison vs bedside ICU monitor)',
-          protocolContext: 'Continuous multi-day wearable patch monitoring vs reference ECG monitor',
-          reportedResult: 'Heart rate bias 0.0 bpm with 95% limits of agreement ± 2.8 bpm; > 95% data pairs within ± 5 bpm.',
+          authors: 'Morgado Areia et al.',
+          year: 2021,
+          title: 'A Chest Patch for Continuous Vital Sign Monitoring: Clinical Validation Study During Movement and Controlled Hypoxia',
+          journal: 'Journal of Medical Internet Research',
+          doiOrPmid: '10.2196/27547',
+          sampleSize: 'n = 29 healthy volunteers (complete data sets)',
+          protocolContext: 'Rest, seated tasks, sit-to-stand and controlled hypoxia (SpO₂ 100% → 80%) vs Philips MX450 3-lead ECG',
+          reportedResult:
+            'HR at rest: bias 0.31 bpm, 95% LoA −3.8 to 4.42 bpm. Seated tasks: bias 0.06–0.32 bpm, LoA no wider than −2.32 to 2.84 bpm. Hypoxia: bias 0.49 bpm, LoA −1.58 to 2.56 bpm. Sit-to-stand: bias 1.92 bpm, LoA −8.75 to 12.59 bpm.',
+        },
+        {
+          authors: 'Haveman et al.',
+          year: 2022,
+          title: 'Continuous Monitoring of Vital Signs With Wearable Sensors During Daily Life Activities: Validation Study',
+          journal: 'JMIR Formative Research',
+          doiOrPmid: '10.2196/30863',
+          sampleSize: 'n = 20',
+          protocolContext: 'Standardized activity clusters; HR validity taken from the stationary-cycling cluster vs Oxycon Mobile ECG (reference had dropouts)',
+          reportedResult: 'HR mean difference 0 bpm, 95% LoA −13.3 to 13.5 bpm (cycling cluster).',
+        },
+        {
+          authors: 'van Melzen et al.',
+          year: 2024,
+          title:
+            'Validity and Reliability of Wearable Sensors for Continuous Postoperative Vital Signs Monitoring in Patients Recovering from Trauma Surgery',
+          journal: 'Sensors',
+          doiOrPmid: '10.3390/s24196379',
+          sampleSize: 'n = 60 postoperative trauma patients',
+          protocolContext: 'Post-anesthesia care unit vs continuous reference monitoring',
+          reportedResult:
+            'HR correlation 0.57–0.85; HR limits of agreement judged clinically acceptable. Respiratory rate correlation 0.08–0.16.',
         },
       ],
       measurementSdSource:
-        'Estimated from 125 Hz ECG R-peak quantization and clinical validation LoA against wired bedside ECG (Breteler et al. 2020, SD ≈ 0.65 bpm).',
+        'SD of differences = 2.10 bpm, from the at-rest HR limits of agreement (−3.8 to 4.42 bpm) in Morgado Areia et al. (2021) against a Philips MX450 3-lead ECG: (4.42 − (−3.8)) / 3.92. This is the conservative choice; seated tasks gave 0.90–1.29 bpm and the hypoxia phase 1.06 bpm. Motion widens agreement substantially (see failure scenarios).',
       reviewStatus: 'draft',
     },
   },
@@ -400,18 +488,15 @@ export const HR_DEVICES: ReferenceDevice[] = [
     tier: 'silver',
     tagline: 'The universal exercise physiology benchmark strap with open Bluetooth SDK and raw ECG stream',
     summary:
-      'The ubiquitous research silver benchmark for exercise heart rate and athletic HRV. Widely validated across hundreds of sports science trials against 12-lead ECG, providing real-time BLE broadcasting and internal memory.',
+      'The most widely used research chest strap for exercise heart rate and athletic HRV. Validated against Holter and 12-lead ECG at rest and during exercise, with real-time BLE broadcasting and internal memory.',
     regulatory: {
-      clearancePathway: 'Consumer / OTC',
-      clearanceNumber: 'CE-MDR Class IIa in Europe; OTC wellness in USA',
-      productCode: 'DRT',
-      predicateChain: 'Polar WearLink and Polar H7 Heart Rate Transmitters',
-      consensusStandards: ['Bluetooth SIG Heart Rate Profile', 'IEC 60601-1-11'],
-      reportedClearanceResults: [
-        { metric: 'Pearson Correlation vs Holter', value: 'r = 0.994', context: 'Treadmill graded exercise test (Gilgen-Ammann 2019)' },
-        { metric: 'Mean Absolute Error (MAE)', value: '0.81 bpm', context: 'High-intensity interval training vs 3-lead Holter' },
-        { metric: 'HRV RMSSD Bias', value: '-0.38 ms', context: 'Supine resting HRV comparison vs diagnostic ECG' },
-      ],
+      clearancePathway: 'Not FDA-cleared',
+      productCode: 'None',
+      predicateChain: 'None (consumer device; no FDA 510(k) record for Polar Electro found in openFDA)',
+      consensusStandards: ['Bluetooth SIG Heart Rate Profile'],
+      reportedClearanceResults: [],
+      clearanceNote:
+        'No FDA clearance exists, so there is no regulatory accuracy claim. Agreement evidence comes from peer-reviewed studies only (see citations).',
     },
     dataPipeline: {
       fileFormats: ['Standard BLE GATT Heart Rate Measurement', 'Polar SDK raw stream', 'CSV via Polar Sensor Logger'],
@@ -454,7 +539,7 @@ export const HR_DEVICES: ReferenceDevice[] = [
     strengths: [
       'Incredible cost efficiency ($90/unit) allows study teams to deploy dozens of devices in parallel',
       'Dual simultaneous Bluetooth connections + ANT+ allows connecting to a data logger and a fitness machine concurrently',
-      'Gold-standard status in academic sports science literature makes peer reviewers immediately comfortable',
+      'The most widely used chest strap in sports science validation literature, so peer reviewers recognize it',
     ],
     limitations: [
       'Not cleared under FDA 510(k) as a diagnostic medical device in the USA',
@@ -465,8 +550,40 @@ export const HR_DEVICES: ReferenceDevice[] = [
       'Dry electrode trap: at the start of a study before the participant begins to sweat, conductivity is poor and the H10 will report half-rate or zero. ALWAYS moisten the electrodes with Spectra 360 gel or water before strapping in.',
       'Strap slipping during outdoor running or cycling downhills causes intermittent motion spikes.',
     ],
-    measurementSd: 0.85,
-    repeatabilityLimit: 2.35,
+    failureScenarios: [
+      {
+        scenario: 'Swimming and water immersion',
+        status: 'not-validated',
+        detail:
+          'No study was found that compares the H10 against ECG in water. Swim studies use the H10 itself as the criterion for other devices, so its in-water accuracy is assumed rather than shown.',
+        source:
+          'PubMed search, 2026-12-11; H10 used as the swim reference in Olstad & Zinner 2020 (PLOS ONE, doi 10.1371/journal.pone.0231522) and Cosoli et al. 2022 (Sensors, doi 10.3390/s22134726)',
+      },
+      {
+        scenario: 'Participants with arrhythmia or frequent ectopy',
+        status: 'documented',
+        detail:
+          'The H10 stores RR intervals, not the ECG trace, so ectopic beats cannot be told apart from artifact. One participant whose "artifacts" exceeded 5% turned out to have runs of atrial premature complexes on the reference ECG. Stream the 130 Hz ECG if rhythm matters.',
+        source: 'Schaffarczyk et al. 2022, Sensors, doi 10.3390/s22176536',
+      },
+      {
+        scenario: 'Non-linear HRV (DFA α1) at high exercise intensity',
+        status: 'documented',
+        detail:
+          'DFA α1 bias rose to 8.6% with 95% LoA 58.1 to −40.9% at high intensity, enough to shift HRV-derived threshold estimates.',
+        source: 'Schaffarczyk et al. 2022, Sensors, doi 10.3390/s22176536',
+      },
+      {
+        scenario: 'Clinical populations and older adults',
+        status: 'not-validated',
+        detail:
+          'The agreement studies used healthy adults (n = 10 and n = 25). Agreement in patients, older adults or children has not been shown in these studies.',
+        source: 'Gilgen-Ammann et al. 2019; Schaffarczyk et al. 2022',
+      },
+    ],
+    evidenceVerifiedOn: '2026-12-11',
+    measurementSd: 0.28,
+    repeatabilityLimit: 0.78,
     studyInstrument: {
       formFactor: 'chest_strap',
       typicalBatteryLife: '~400 hours of active operation per replaceable CR2025 coin cell',
@@ -512,48 +629,62 @@ export const HR_DEVICES: ReferenceDevice[] = [
           title: 'RR interval signal quality of a heart rate monitor and an ECG Holter at rest and during exercise',
           journal: 'European Journal of Applied Physiology',
           doiOrPmid: '10.1007/s00421-019-04142-5',
-          sampleSize: 'n = 10 healthy adults across rest, walking, running, and weight training',
-          protocolContext: 'Simultaneous RR interval comparison against 3-lead Schiller Medilog AR12 Plus Holter ECG',
-          reportedResult: 'Mean RR interval bias 0.1 ± 12.1 ms; 99.6% signal quality across all activities (vs 93.2% for wired Holter during vigorous running).',
+          sampleSize: 'n = 10 healthy adults',
+          protocolContext: 'Rest and exercise; simultaneous RR intervals vs medilog AR12plus 3-lead Holter ECG',
+          reportedResult:
+            'RR bias 0.23 ms, 95% LoA −26.61 to 27.08 ms, r = 0.997. Signal quality 99.6% (H10) vs 94.6% (Holter); at high intensity 99.4% vs 89.8%.',
         },
         {
-          authors: 'Schaffarczyk, M., Rogers, B., Reer, R., & Gronwald, T.',
+          authors: 'Schaffarczyk et al.',
           year: 2022,
-          title: 'Validity of the Polar H10 sensor for heart rate variability analysis during resting state and incremental exercise',
+          title:
+            'Validity of the Polar H10 Sensor for Heart Rate Variability Analysis during Resting State and Incremental Exercise in Recreational Men and Women',
           journal: 'Sensors',
           doiOrPmid: '10.3390/s22176536',
-          sampleSize: 'n = 25 participants',
-          protocolContext: 'Comparison of Polar H10 vs 12-lead ECG for linear and non-linear HRV metrics',
-          reportedResult: 'Near-perfect concordance for HR, RR, SDNN, RMSSD, and DFA alpha-1 (r > 0.99; RMSSD bias -0.38 ms at rest).',
+          sampleSize: 'n = 25 recreational men and women',
+          protocolContext: 'Rest before and after, and an incremental cycling ramp; vs 12-channel ECG (lead II), analyzed in Kubios',
+          reportedResult:
+            'RR and HR r = 1.00 at rest. Exercise RR bias 0.7 to 0.4 ms (LoA 4.3 to −2.8 ms low intensity; 1.3 to −0.5 ms high intensity). HR bias −0.1 to −0.2 with LoA 0.3 to −0.5 (low) and 0.4 to −0.7 (high), printed as ms but in bpm. DFA α1 diverged at high intensity.',
         },
       ],
       measurementSdSource:
-        'Derived from Gilgen-Ammann et al. (2019) and Schaffarczyk et al. (2022) ambulatory/exercise HR & RR validation against Holter ECG (SD ≈ 0.85 bpm).',
+        'SD of differences ≈ 0.28 bpm, from the high-intensity HR limits of agreement (0.4 to −0.7) in Schaffarczyk et al. (2022) against a 12-channel ECG: (0.4 − (−0.7)) / 3.92. The paper prints these HR values in ms; they are bpm, as the HR row and magnitudes show. LoA endpoints are rounded to 0.1, so σ is approximate. The low-intensity value is ≈ 0.20 bpm; the larger value is used.',
       reviewStatus: 'draft',
     },
   },
   {
     id: 'empatica-embraceplus',
     name: 'Empatica EmbracePlus',
-    vendor: 'Empatica Inc.',
+    vendor: 'Empatica Srl',
     model: 'EmbracePlus Clinical Research Wearable',
     domainId: 'hr',
-    tier: 'silver',
+    tier: 'bronze',
     tagline: 'FDA 510(k)-cleared clinical trial wristwatch streaming raw multi-wavelength PPG, EDA, skin temperature, and IMU',
     summary:
       'Designed specifically for clinical trials and decentralized digital biomarker studies. Succeeding the Empatica E4, the EmbracePlus provides FDA-cleared pulse rate, respiratory rate, SpO2, and electrodermal activity alongside raw sensor waveform exports in Apache Avro and CSV formats.',
     regulatory: {
       clearancePathway: '510(k)',
-      clearanceNumber: 'K201108',
-      productCode: 'DRT',
+      clearanceNumber: 'K230457',
+      productCode: 'MWI',
       regulationNumber: '21 CFR 870.2300',
-      predicateChain: 'Empatica Embrace (K172935) and Masimo Rad-97 (K170564)',
-      consensusStandards: ['IEC 60601-1', 'IEC 60601-1-11', 'ISO 80601-2-61'],
-      reportedClearanceResults: [
-        { metric: 'Pulse Rate RMSE (No Motion)', value: '1.8 bpm (Arms < 3 bpm)', context: '510(k) clinical comparison vs ECG reference at rest' },
-        { metric: 'HRV RMSSD Correlation (Nocturnal)', value: 'r = 0.97', context: 'Low-motion sleep windows vs reference Holter ECG' },
-        { metric: 'Data Completeness (Rest/Sleep)', value: '> 92%', context: 'Nocturnal low-motion biomarker windows' },
+      predicateChain:
+        'Cites Current Health Gen 2 (K210133), Empatica Health Monitoring Platform (K221282) and Spry Loop (K181352), with Biofourmis Everion+ (K213863). Cleared 2023 as the Empatica Health Monitoring Platform with EmbracePlus; updated by K242737 (2025).',
+      consensusStandards: [
+        'IEC 60601-1',
+        'IEC 60601-1-2',
+        'IEC 60601-1-6',
+        'IEC 60601-1-11',
+        'IEC 62366-1',
+        'ISO 80601-2-56',
+        'ISO 80601-2-61',
+        'ISO 10993-1:2018',
       ],
+      reportedClearanceResults: [
+        { metric: 'Pulse rate Arms (no motion)', value: '< 3 bpm', context: 'Three studies, 146 adults, vs reference ECG, 24–240 bpm' },
+        { metric: 'Pulse rate Arms (motion)', value: '< 5 bpm', context: 'Studies 2 and 3 (n = 85 healthy; n = 49 incl. 19 with PVCs), vs reference ECG' },
+      ],
+      clearanceNote:
+        'Cleared outputs: pulse rate, SpO₂ (no motion), respiratory rate (no motion), peripheral skin temperature, electrodermal activity and sleep-movement activity. Prescription use, retrospective review; no real-time alerts. Not intended for pulse rate in patients with chronic arrhythmias, including AF and bigeminy/trigeminy.',
     },
     dataPipeline: {
       fileFormats: ['Apache Avro (raw sensor waveforms)', 'Tidy CSV (1-min digital biomarkers)', 'JSON'],
@@ -603,8 +734,36 @@ export const HR_DEVICES: ReferenceDevice[] = [
       'Motion-rejected IBI gaps: researchers expecting continuous daytime beat-to-beat HRV from a wrist optical sensor often discover 40–60% of waking hours are rightfully flagged as motion artifact.',
       'Smartphone background kill: on Android participant phones, aggressive OS battery optimization can suspend the Empatica Care companion app unless explicitly whitelisted.',
     ],
-    measurementSd: 1.6,
-    repeatabilityLimit: 4.43,
+    failureScenarios: [
+      {
+        scenario: 'Transient states (motion onset, rapid heart-rate change)',
+        status: 'documented',
+        detail:
+          'Acceptable at steady state but less accurate during transitions against a 12-lead ECG. Larger averaging windows improved accuracy, so it suits average and trend heart rate rather than acute dynamics.',
+        source: 'Van Oost et al. 2025, Sensors, doi 10.3390/s25206319',
+      },
+      {
+        scenario: 'Heart-rate variability (RMSSD)',
+        status: 'documented',
+        detail: 'RMSSD corresponded weakly with ECG-derived HRV (r = 0.36) during lab stress tasks, while mean HR correlated at r = 0.85.',
+        source: 'Guo et al. 2026, JMIR Biomed Eng, doi 10.2196/101911 (n = 62, vs MindWare ECG)',
+      },
+      {
+        scenario: 'Electrodermal activity in lab stress tasks',
+        status: 'documented',
+        detail: 'EmbracePlus EDA readings were judged unreliable and excluded from analysis.',
+        source: 'Guo et al. 2026, JMIR Biomed Eng, doi 10.2196/101911',
+      },
+      {
+        scenario: 'SpO₂ and respiratory rate during motion; pulse rate with chronic arrhythmia (AF, bigeminy, trigeminy)',
+        status: 'outside-cleared-use',
+        detail: 'Excluded by the cleared indications. The platform does not provide real-time alerts and is not a substitute for an ECG monitor.',
+        source: 'FDA 510(k) K230457 and K242737 summaries',
+      },
+    ],
+    evidenceVerifiedOn: '2026-12-11',
+    measurementSd: null,
+    repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'smartwatch_wrist',
       typicalBatteryLife: '2–3 days continuous streaming (charges in ~90 min)',
@@ -645,18 +804,39 @@ export const HR_DEVICES: ReferenceDevice[] = [
       },
       validationCitations: [
         {
-          authors: 'FDA 510(k) K201108 Summary (Empatica S.r.l.) & Schuurmans et al.',
-          year: 2020,
-          title: 'EmbracePlus Physiological Monitor 510(k) Summary & Validation of Empatica Wristband PPG/PRV vs ECG',
-          journal: 'U.S. FDA CDRH Database / Frontiers in Psychiatry',
-          doiOrPmid: 'K201108',
-          sampleSize: 'Clinical validation against reference ECG under no-motion and resting conditions',
-          protocolContext: 'Paired wrist optical PR and PRV vs reference ECG',
-          reportedResult: 'Pulse rate Arms < 3.0 bpm at rest; high nocturnal PRV concordance during stationary epochs, with expected high artifact rejection during free-living arm movement.',
+          authors: 'FDA 510(k) K230457 Summary (Empatica Srl)',
+          year: 2023,
+          title: 'Empatica Health Monitoring Platform 510(k) Summary',
+          journal: 'U.S. FDA CDRH Database',
+          doiOrPmid: 'K230457',
+          sampleSize: 'Three studies, 146 adults (12 and 85 healthy; 49 with clinical conditions, 19 with PVCs)',
+          protocolContext: 'Pulse rate in motion and no-motion conditions vs reference ECG, 24–240 bpm',
+          reportedResult: 'Pulse rate Arms < 3 bpm without motion and < 5 bpm with motion in all three studies.',
+        },
+        {
+          authors: 'Van Oost et al.',
+          year: 2025,
+          title: 'Accuracy of Heart Rate Measurement Under Transient States: A Validation Study of Wearables for Real-Life Monitoring',
+          journal: 'Sensors',
+          doiOrPmid: '10.3390/s25206319',
+          sampleSize: '24 healthy adults aged 18–27 recruited (participant table lists 11 men and 14 women); seven devices tested',
+          protocolContext: '20-min protocol of rest and varied-intensity walking vs 12-lead ECG',
+          reportedResult: 'EmbracePlus performed acceptably at steady state but was less accurate during transitions.',
+        },
+        {
+          authors: 'Guo et al.',
+          year: 2026,
+          title:
+            'Validation of Heart Rate– and Electrodermal Activity–Related Signals From Commercial-Grade Wearable Smartwatches and Rings in Experimentally Induced Stress: Laboratory-Based Study',
+          journal: 'JMIR Biomedical Engineering',
+          doiOrPmid: '10.2196/101911',
+          sampleSize: 'n = 62 healthy participants',
+          protocolContext: 'Four lab stress-induction tasks with interleaved rest vs MindWare ECG and EDA',
+          reportedResult: 'HR r = 0.85 vs MindWare ECG; RMSSD r = 0.36. EDA readings judged unreliable and not analyzed.',
         },
       ],
       measurementSdSource:
-        'Derived from FDA 510(k) K201108 no-motion pulse rate accuracy specification (Arms ≈ 1.6–1.8 bpm vs reference ECG).',
+        'Not established. The 510(k) reports pulse rate Arms < 3 bpm (no motion), which is an upper bound on root-mean-square error, not an SD of differences, and no peer-reviewed SD of differences against a Gold ECG was found. Tier set to Bronze for heart rate: agreement is weaker than the ECG Silver devices and degrades during transitions.',
       reviewStatus: 'draft',
     },
   },

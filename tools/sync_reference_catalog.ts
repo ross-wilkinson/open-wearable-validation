@@ -15,6 +15,21 @@ if (!fs.existsSync(DEVICES_DIR)) {
 
 let syncedDeviceCount = 0;
 
+const FAILURE_STATUS_LABEL = {
+  documented: 'Documented failure',
+  'not-validated': 'Not validated',
+  'outside-cleared-use': 'Outside cleared use',
+} as const;
+
+/** Link a DOI to doi.org and an FDA K-number to the 510(k) database; leave anything else as text. */
+function citationLink(id: string): string {
+  if (id.startsWith('10.')) return `DOI: [${id}](https://doi.org/${id})`;
+  if (/^K\d{6}$/.test(id)) {
+    return `FDA 510(k): [${id}](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=${id})`;
+  }
+  return `ID: ${id}`;
+}
+
 for (const device of REFERENCE_DEVICES) {
   const domainDir = path.join(DEVICES_DIR, device.domainId);
   const deviceDir = path.join(domainDir, device.id);
@@ -35,7 +50,10 @@ for (const device of REFERENCE_DEVICES) {
   evidenceMd += `**Domain:** ${domain?.name ?? device.domainId} (\`${device.domainId}\`)  \n`;
   evidenceMd += `**Tier:** ${device.tier.toUpperCase()} STANDARD  \n`;
   evidenceMd += `**Manufacturer / Vendor:** ${device.vendor} (${device.model})  \n`;
-  evidenceMd += `**Tagline:** ${device.tagline}  \n\n`;
+  evidenceMd += `**Tagline:** ${device.tagline}  \n`;
+  evidenceMd += `**Evidence Verified:** ${
+    device.tier === 'gold' ? 'Yes (Gold tier audit)' : device.evidenceVerifiedOn ? `Yes (${device.evidenceVerifiedOn})` : 'Not yet'
+  }  \n\n`;
 
   evidenceMd += `## 1. Regulatory Pedigree & Predicates\n\n`;
   evidenceMd += `- **Clearance Pathway:** ${device.regulatory.clearancePathway}\n`;
@@ -114,12 +132,26 @@ for (const device of REFERENCE_DEVICES) {
       for (const cit of si.validationCitations) {
         evidenceMd += `### ${cit.authors} (${cit.year})\n\n`;
         evidenceMd += `> **"${cit.title}"**  \n`;
-        evidenceMd += `> *${cit.journal}*${cit.doiOrPmid ? ` • DOI/PMID: [${cit.doiOrPmid}](https://doi.org/${cit.doiOrPmid})` : ''}  \n\n`;
+        evidenceMd += `> *${cit.journal}*${cit.doiOrPmid ? ` • ${citationLink(cit.doiOrPmid)}` : ''}  \n\n`;
         evidenceMd += `- **Cohort / Sample Size:** ${cit.sampleSize}\n`;
         evidenceMd += `- **Protocol Context:** ${cit.protocolContext}\n`;
-        evidenceMd += `- **Reported Finding:** ${cit.reportedResult}\n\n`;
+        evidenceMd += `- **Reported Finding:** ${cit.reportedResult}\n`;
+        if (cit.testedModel) {
+          evidenceMd += `- **⚠ Tested Model:** ${cit.testedModel}\n`;
+        }
+        evidenceMd += `\n`;
       }
     }
+  }
+
+  if (device.failureScenarios && device.failureScenarios.length > 0) {
+    evidenceMd += `## 5. Known Failure Scenarios & Untested Conditions\n\n`;
+    evidenceMd += `| Status | Scenario | Detail | Source |\n`;
+    evidenceMd += `| :--- | :--- | :--- | :--- |\n`;
+    for (const scenario of device.failureScenarios) {
+      evidenceMd += `| ${FAILURE_STATUS_LABEL[scenario.status]} | ${scenario.scenario} | ${scenario.detail} | ${scenario.source} |\n`;
+    }
+    evidenceMd += `\n`;
   }
 
   const evidencePath = path.join(deviceDir, 'evidence.md');

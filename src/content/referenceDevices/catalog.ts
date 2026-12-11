@@ -4,6 +4,11 @@ import { SLEEP_DEVICES } from './domains/sleepDevices.ts';
 import { CORE_VITAL_DEVICES } from './domains/coreVitalDevices.ts';
 import { EXPANDED_DOMAINS_DEVICES } from './domains/expandedDomainsDevices.ts';
 
+/** True when a device's primary evidence (regulatory, citations, σ, tier fit) has been audited. */
+export function isEvidenceVerified(device: ReferenceDevice): boolean {
+  return device.tier === 'gold' || device.evidenceVerifiedOn != null;
+}
+
 export const FEATURE_DOMAINS: FeatureDomain[] = [
   {
     id: 'hr',

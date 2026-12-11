@@ -119,29 +119,31 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     tier: 'silver',
     tagline: 'FDA-cleared 14-day prescription adhesive chest patch for continuous ambulatory AFib burden',
     summary:
-      'Single-use water-resistant chest patch recording uninterrupted 200 Hz single-lead ECG for up to 14 days, paired with FDA-cleared ZEUS deep-learning and Certified Cardiographic Technician adjudication.',
+      'Single-use, prescription-only chest patch that continuously records single-lead ECG for up to 14 days. After the patch is returned, the FDA-cleared ZEUS system analyzes the full recording for Certified Cardiographic Technician review and a final report.',
     regulatory: {
       clearancePathway: '510(k)',
-      clearanceNumber: 'K132624',
-      productCode: 'DQK',
+      clearanceNumber: 'K121319',
+      productCode: 'DSH',
       regulationNumber: '21 CFR 870.2800',
-      predicateChain: 'iRhythm Zio Patch (K121319)',
-      consensusStandards: ['IEC 60601-2-47', 'ANSI/AAMI EC38', 'ANSI/AAMI EC57'],
+      predicateChain:
+        'Recorder: K121319 (2012, "ZIO PATCH"; named as the Zio XT Patch predicate in K202359), after K090363 (2009) and K113862 (2012). Zio Monitor: K202359 (2021, predicates K121319 and K181502) and K243650 (2025). Analysis: ZEUS system, DQK / 21 CFR 870.1425, K190593 (2019) through K252859 (2026).',
+      consensusStandards: ['IEC 60601-1:2005', 'IEC 60601-1-11', 'IEC 62304', 'ISO 10993-1:2009', 'ISO 10993-5:2009', 'ISO 10993-10:2010'],
       reportedClearanceResults: [
-        { metric: 'AFib Episode Sensitivity', value: '> 97% (AUC > 0.97)', context: 'Hannun et al. Nature Medicine 2019 deep neural network validation' },
-        { metric: 'Continuous Wear Yield', value: 'Median 13.0 days analyzable ECG', context: 'mSToPS randomized clinical trial (n = 2,659)' },
+        { metric: 'Maximum wear', value: '14 days', context: 'Continuous recording, K121319 indications for use' },
       ],
+      clearanceNote:
+        'The recorder clearances (K121319, K202359) report no clinical testing. ZEUS (K190593) analyzes the recording after monitoring ends, for patients 18 or older; it is not intended for critical care patients. Standards listed are those in the K202359 (Zio Monitor) summary.',
     },
     dataPipeline: {
-      fileFormats: ['Clinical PDF Episode Report', 'CSV Episode Summary', 'Contracted Raw 200 Hz Binary/EDF'],
+      fileFormats: ['Clinical PDF Episode Report', 'CSV Episode Summary', 'Contracted raw ECG export'],
       exportMethod: 'Prepaid mail-in return to iRhythm core lab + ZioSuite portal or Clinical Trial SFTP transfer',
       easeScore: 2,
-      easeSummary: 'Zero patient charging or syncing burden, but raw 200 Hz waveforms require a formal iRhythm Clinical Research contract.',
+      easeSummary: 'Zero patient charging or syncing burden, but raw ECG waveforms require a formal iRhythm Clinical Research contract.',
       licensingPaywall: 'Per-patch clinical processing fee ($350–$650); raw ECG waveform dump requires B2B trial agreement',
       rawSignalAccess: false,
     },
     synchronization: {
-      nativeSamplingRate: '200 Hz single-lead ECG',
+      nativeSamplingRate: 'Not established (single-lead ECG; rate not stated in the 510(k) summaries)',
       auxiliaryStreams: ['Patient symptom button press markers', 'Triaxial wear-state accelerometry'],
       syncHardware: ['Top-mounted physical symptom trigger button'],
       clockDriftPpm: 25,
@@ -165,7 +167,7 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
       },
     },
     strengths: [
-      'Proven reference comparator in landmark decentralized smartwatch trials (Apple Heart Study, Fitbit Heart Study, mSToPS)',
+      'Used as the home-monitoring patch in the mSToPS randomized screening trial (Steinhubl et al. 2018, JAMA)',
       '14-day uninterrupted wear with zero battery charging captures paroxysmal nocturnal AFib missed by 24h Holters',
     ],
     limitations: [
@@ -175,19 +177,49 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
     fieldGotchas: [
       'Heavy sweating during the first 24 hours before hydrocolloid adhesive cures can cause premature patch detachment.',
     ],
+    failureScenarios: [
+      {
+        scenario: 'Real-time event detection or alerting',
+        status: 'outside-cleared-use',
+        detail:
+          'The recording is analyzed after monitoring ends and the patch is returned. It cannot serve as a live reference for alerts, and it is not intended for critical care patients.',
+        source: 'FDA 510(k) K190593 (ZEUS) summary',
+      },
+      {
+        scenario: 'Event-level agreement within the same 24 hours',
+        status: 'documented',
+        detail:
+          'Over a simultaneous 24 h, the Holter found 61 arrhythmia events and the Zio Patch 52 (P = .013). The misses came from 2 algorithm errors and 7 reviewer errors. Clinically significant events alone did not differ (27 vs 24, P = .083).',
+        source: 'Barrett et al. 2014, Am J Med, doi 10.1016/j.amjmed.2013.10.003 (n = 146; tested the 2012 Zio Patch)',
+      },
+      {
+        scenario: 'Current Zio XT and Zio Monitor hardware',
+        status: 'not-validated',
+        detail:
+          'The peer-reviewed agreement studies tested the 2012 "Zio Patch". No agreement study against Holter on the current Zio XT or Zio Monitor hardware was found.',
+        source: 'PubMed search, 2026-12-11',
+      },
+      {
+        scenario: 'Patients under 18',
+        status: 'outside-cleared-use',
+        detail: 'ZEUS analysis is indicated for patients 18 years or older; the Zio Monitor population is non-pediatric.',
+        source: 'FDA 510(k) K190593 and K202359 summaries',
+      },
+    ],
+    evidenceVerifiedOn: '2026-12-11',
     measurementSd: null,
     repeatabilityLimit: null,
     studyInstrument: {
       formFactor: 'adhesive_patch',
       typicalBatteryLife: '14 days continuous single-use battery',
       dataGranularity: 'beat_to_beat_ibi',
-      granularityDetails: 'Adjudicated arrhythmia episode timestamps and AFib burden % via ZioSuite; raw 200 Hz ECG requires an iRhythm Clinical Research contract.',
+      granularityDetails: 'Adjudicated arrhythmia episode timestamps and AFib burden % via ZioSuite; raw ECG requires an iRhythm Clinical Research contract.',
       offloadMechanism: 'cloud_rest_api',
       firmwareLockSupported: true,
-      algorithmStabilityNotes: 'FDA-cleared ZEUS deep-learning pipeline is version-controlled under medical QMS.',
+      algorithmStabilityNotes: 'The ZEUS analysis system is FDA-cleared and has been re-cleared several times (K190593 to K252859), so record the analysis version used for each participant.',
       contractAndCostWalls: [
         'Prescription medical device requiring clinician order or IRB study services agreement.',
-        'Raw 200 Hz waveform files are not downloadable by individual consumers; requires B2B Clinical Research Services contract.',
+        'Raw waveform files are not downloadable by individual consumers; requires B2B Clinical Research Services contract.',
       ],
       supportedCapabilities: {
         continuous24hIbi: true,
@@ -205,22 +237,37 @@ export const EXPANDED_DOMAINS_DEVICES: ReferenceDevice[] = [
       ],
       cohortConsiderations: {
         agingAndNeuro: 'Excellent for older adults (zero charging or app interaction), though 14-day adhesive removal requires care on fragile senile skin.',
-        arrhythmiaAndEctopy: 'Specifically cleared to quantify continuous AFib burden, SVT, VT, and pauses.',
+        arrhythmiaAndEctopy: 'ZEUS reports symptomatic and asymptomatic cardiac events from the full recording. AF burden agreed closely with Holter in a 2013 pilot (r = 0.96 over the first 24 h).',
         skinToneAndPerfusion: 'Biopotential ECG patch is unaffected by skin tone.',
       },
       validationCitations: [
         {
-          authors: 'Steinhubl et al.',
-          year: 2018,
-          title: 'Effect of a Home-Based Wearable Continuous ECG Monitoring Patch on Detection of Undiagnosed Atrial Fibrillation (mSToPS)',
-          journal: 'JAMA',
-          doiOrPmid: '10.1001/jama.2018.8102',
-          sampleSize: 'n = 2,659 older adults',
-          protocolContext: 'Home-based 14-day Zio XT monitoring vs delayed monitoring',
-          reportedResult: '3.9% vs 0.9% new AFib diagnosis at 4 months; median wear time 11.7–13.0 days.',
+          authors: 'Barrett et al.',
+          year: 2014,
+          title: 'Comparison of 24-hour Holter Monitoring with 14-day Novel Adhesive Patch Electrocardiographic Monitoring',
+          journal: 'The American Journal of Medicine',
+          doiOrPmid: '10.1016/j.amjmed.2013.10.003',
+          sampleSize: 'n = 146 patients referred for evaluation of cardiac arrhythmia',
+          protocolContext: 'Simultaneous 24-h 3-lead Holter and Zio Patch, then continued Zio Patch wear (median 11.1 days)',
+          reportedResult:
+            'Simultaneous 24 h: Holter 61 vs Zio Patch 52 arrhythmia events (P = .013), 50 found by both; clinically significant 27 vs 24 (P = .083). Over the full wear: 96 vs 61 events (P < .001).',
+          testedModel: 'Zio Patch (2012 predecessor of the Zio XT)',
+        },
+        {
+          authors: 'Rosenberg et al.',
+          year: 2013,
+          title: 'Use of a Noninvasive Continuous Monitoring Device in the Management of Atrial Fibrillation: A Pilot Study',
+          journal: 'Pacing and Clinical Electrophysiology',
+          doiOrPmid: '10.1111/pace.12053',
+          sampleSize: 'n = 74 patients with paroxysmal AF',
+          protocolContext: 'Simultaneous 24-h Holter and Zio Patch, then Zio Patch wear (mean 10.8 days)',
+          reportedResult:
+            'All 25 Holter AF episodes in the first 24 h were also found on the Zio Patch. AF burden 58.4 ± 42.7% (Holter) vs 54.7 ± 41.2% (Zio), r = 0.96; the Zio estimate covered days 1–2.',
+          testedModel: 'Zio Patch (2012 predecessor of the Zio XT)',
         },
       ],
-      measurementSdSource: 'Repeatability SD (0.05 binary episode classification variance) derived from Hannun et al. (2019) Nature Medicine.',
+      measurementSdSource:
+        'Not applicable. This is a rhythm-detection reference, so agreement is reported as event detection and AF burden, not an SD in a continuous unit. Earlier citations of Hannun et al. (2019), an algorithm study on Zio recordings, and of mSToPS, a screening trial, were removed as tier evidence.',
       reviewStatus: 'draft',
     },
   },

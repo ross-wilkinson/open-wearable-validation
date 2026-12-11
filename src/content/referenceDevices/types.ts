@@ -63,6 +63,17 @@ export interface ValidationCitation {
   sampleSize: string;     // e.g., "n = 30 healthy adults"
   protocolContext: string;// e.g., "Graded exercise from rest to vigorous running vs. 3-lead Holter"
   reportedResult: string; // Traceable result (e.g., "RR interval correlation r = 0.994; 99.6% valid beats")
+  testedModel?: string;   // Set when the study tested a predecessor or sibling model, not the listed one (e.g., "Faros 360")
+}
+
+export type FailureScenarioStatus = 'documented' | 'not-validated' | 'outside-cleared-use';
+
+/** A task, setting or cohort where the device is known to fail, or has no agreement evidence. */
+export interface FailureScenario {
+  scenario: string;            // e.g., "Swimming and water immersion"
+  status: FailureScenarioStatus;
+  detail: string;              // What goes wrong, or what has not been tested
+  source: string;              // Citation, FDA K-number, or the search that found no agreement study
 }
 
 export interface StudyInstrumentProfile {
@@ -189,6 +200,12 @@ export interface ReferenceDevice {
   strengths: string[];
   limitations: string[];
   fieldGotchas: string[]; // Hard-learned clinical traps (cadence lock, vasoconstriction, first-night effect, etc.)
+  failureScenarios?: FailureScenario[]; // Sourced tasks/settings where the device fails or lacks agreement evidence
+
+  // Verification state. Gold devices were audited as a tier; Silver and Bronze devices
+  // carry the date their primary fields (regulatory, citations, σ, tier fit) were audited.
+  // Operational fields (economics, pipeline, sync) are audited separately.
+  evidenceVerifiedOn?: string; // ISO date, e.g. "2026-12-11"
 
   // Statistical Noise Floor (for sample size inflation calculations)
   measurementSd: number | null; // Reference noise SD in domain primaryUnit, or null when not established
