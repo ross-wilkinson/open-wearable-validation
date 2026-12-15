@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithStudy } from '../test/renderWithStudy.tsx';
 import AgreekitLandingPage from './AgreekitLandingPage.tsx';
+import { AGREEKIT_INSTALL_COMMAND } from '../content/agreekit.ts';
 
 describe('AgreekitLandingPage', () => {
   it('renders hero title, install command, and DuckDB badge', () => {
@@ -16,7 +17,7 @@ describe('AgreekitLandingPage', () => {
       }),
     ).toBeInTheDocument();
 
-    expect(screen.getByText('pip install agreekit')).toBeInTheDocument();
+    expect(screen.getByText(AGREEKIT_INSTALL_COMMAND)).toBeInTheDocument();
     expect(screen.getByText(/duckdb \+ columnar parquet/i)).toBeInTheDocument();
   });
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithStudy } from '../test/renderWithStudy.tsx';
 import HomePage from './HomePage.tsx';
+import { AGREEKIT_INSTALL_COMMAND } from '../content/agreekit.ts';
 import { REFERENCE_CATALOG_LISTED } from '../config/features.ts';
 
 describe('HomePage Portal', () => {
@@ -103,7 +104,7 @@ describe('HomePage Portal', () => {
   it('renders the Python agreekit section with pip install command and capabilities', () => {
     renderWithStudy(<HomePage />);
 
-    expect(screen.getAllByText('$ pip install agreekit').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(`$ ${AGREEKIT_INSTALL_COMMAND}`).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/bland-altman/i)).toBeInTheDocument();
     expect(screen.getByText(/bootstrap ci/i)).toBeInTheDocument();
     expect(screen.getByText(/non-inferiority/i)).toBeInTheDocument();

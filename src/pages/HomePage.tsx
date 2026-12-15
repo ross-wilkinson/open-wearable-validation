@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { AgreekitLogo } from '../components/brand/AgreekitLogo.tsx';
 import { REFERENCE_CATALOG_LISTED } from '../config/features.ts';
+import { AGREEKIT_INSTALL_COMMAND } from '../content/agreekit.ts';
 
 const HERO_EDGE_FADE_MASK: React.CSSProperties = {
   maskImage: 'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
@@ -215,7 +216,7 @@ export default function HomePage() {
 
   function handleCopyPip() {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText('pip install agreekit');
+      navigator.clipboard.writeText(AGREEKIT_INSTALL_COMMAND);
       setCopiedPip(true);
       setTimeout(() => setCopiedPip(false), 2000);
     }
@@ -251,10 +252,10 @@ export default function HomePage() {
             <button
               type="button"
               onClick={handleCopyPip}
-              className="group inline-flex items-center gap-2.5 rounded-xl border border-[#27272a] bg-[#090d16] px-4 py-2.5 font-mono text-xs sm:text-sm text-zinc-300 transition-colors hover:border-zinc-600 cursor-pointer"
+              className="group inline-flex max-w-full items-center gap-2.5 rounded-xl border border-[#27272a] bg-[#090d16] px-4 py-2.5 font-mono text-xs sm:text-sm text-zinc-300 transition-colors hover:border-zinc-600 cursor-pointer"
             >
               <Terminal size={14} className="text-amber-400 shrink-0" />
-              <span className="text-white font-semibold">$ pip install agreekit</span>
+              <span className="min-w-0 truncate text-white font-semibold">$ {AGREEKIT_INSTALL_COMMAND}</span>
               {copiedPip ? (
                 <Check size={14} className="text-emerald-400" />
               ) : (
@@ -869,7 +870,7 @@ export default function HomePage() {
               <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
             </div>
-            <span className="text-amber-600 dark:text-amber-400 font-bold">$ pip install agreekit</span>
+            <span className="min-w-0 truncate text-amber-600 dark:text-amber-400 font-bold">$ {AGREEKIT_INSTALL_COMMAND}</span>
           </div>
 
           <div className="px-8 lg:pl-20 py-2 space-y-2.5 leading-relaxed">
