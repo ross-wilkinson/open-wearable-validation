@@ -173,13 +173,13 @@ export default function NavBar() {
       <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6">
         <NavLink to="/" onClick={closeDropdowns} className="mr-auto flex items-center gap-2.5">
           <OpenWearableValidationLogo size={24} />
-          <span className="text-base font-semibold tracking-tight text-ink">
+          <span className="whitespace-nowrap text-base font-semibold tracking-tight text-ink">
             {BRAND_CONFIG.siteName}
           </span>
         </NavLink>
 
         {/* Desktop Nav */}
-        <nav aria-label="Main Navigation" className="hidden items-center gap-1.5 md:flex">
+        <nav aria-label="Main Navigation" className="hidden items-center gap-1.5 whitespace-nowrap xl:flex">
           {/* Study Design Dropdown */}
           <div
             ref={designRef}
@@ -376,7 +376,7 @@ export default function NavBar() {
           <NavLink
             to="/academy"
             className={({ isActive }) =>
-              `inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+              `inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                 isActive
                   ? 'bg-ink/10 text-ink font-semibold'
                   : 'text-ink-secondary hover:bg-ink/5 hover:text-ink'
@@ -384,7 +384,7 @@ export default function NavBar() {
             }
           >
             <span>Validation Academy</span>
-            <span className="rounded-full bg-ink/10 px-1.5 py-0.5 text-[10px] font-bold text-ink">
+            <span className="whitespace-nowrap rounded-full bg-ink/10 px-2 py-0.5 text-[10px] font-bold text-ink">
               8 Modules
             </span>
           </NavLink>
@@ -521,7 +521,7 @@ export default function NavBar() {
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className="rounded-md p-2 text-ink-secondary hover:bg-ink/5 hover:text-ink md:hidden"
+          className="rounded-md p-2 text-ink-secondary hover:bg-ink/5 hover:text-ink xl:hidden"
         >
           {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
         </button>
@@ -532,7 +532,7 @@ export default function NavBar() {
         <nav
           id="mobile-nav"
           aria-label="Mobile Navigation"
-          className="max-h-[85vh] overflow-y-auto border-t border-hairline px-4 pb-4 sm:px-6 md:hidden"
+          className="max-h-[85vh] overflow-y-auto border-t border-hairline px-4 pb-4 sm:px-6 xl:hidden"
         >
           {/* Active Plan Mobile Card */}
           {planned && study.n !== null && (
@@ -696,7 +696,7 @@ export default function NavBar() {
                     }
                   >
                     <span>Validation Academy Case Studies</span>
-                    <span className="rounded-full bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-bold text-cyan-600 dark:text-cyan-400">
+                    <span className="ml-3 shrink-0 whitespace-nowrap rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-600 dark:text-cyan-400">
                       8 Modules
                     </span>
                   </NavLink>
