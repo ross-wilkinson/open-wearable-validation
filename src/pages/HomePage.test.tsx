@@ -117,3 +117,14 @@ describe('HomePage Portal', () => {
     expect(verticalSlots.length).toBe(REFERENCE_CATALOG_LISTED ? 7 : 6);
   });
 });
+
+describe('HomePage reference catalog counts', () => {
+  it.runIf(REFERENCE_CATALOG_LISTED)('matches the number of devices in each tier of the catalog', async () => {
+    const { REFERENCE_DEVICES } = await import('../content/referenceDevices/catalog.ts');
+    renderWithStudy(<HomePage />);
+    for (const tier of ['gold', 'silver', 'bronze'] as const) {
+      const n = REFERENCE_DEVICES.filter((d) => d.tier === tier).length;
+      expect(screen.getAllByText(`${n} devices`).length).toBeGreaterThan(0);
+    }
+  });
+});

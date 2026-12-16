@@ -1,13 +1,6 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Check,
-  Copy,
-  ExternalLink,
-  ShieldCheck,
-  Sparkles,
-  Terminal,
-} from 'lucide-react';
+import { ShieldCheck, Sparkles } from 'lucide-react';
 import { AgreekitLogo } from '../components/brand/AgreekitLogo.tsx';
 import { REFERENCE_CATALOG_LISTED } from '../config/features.ts';
 import { AGREEKIT_INSTALL_COMMAND } from '../content/agreekit.ts';
@@ -171,7 +164,6 @@ function HeroVisualSignpost() {
  *    Underlays, Equal 320px Vertical Cadence, and Matched Focal Backlighting.
  * ============================================================================ */
 export default function HomePage() {
-  const [copiedPip, setCopiedPip] = useState(false);
   const uid = useId().replace(/:/g, '');
   const lineGradId = `academy-ring-${uid}`;
   const areaGradId = `academy-core-${uid}`;
@@ -214,14 +206,6 @@ export default function HomePage() {
     { x: 665, y: 34 },
   ];
 
-  function handleCopyPip() {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(AGREEKIT_INSTALL_COMMAND);
-      setCopiedPip(true);
-      setTimeout(() => setCopiedPip(false), 2000);
-    }
-  }
-
   return (
     <div className="relative flex flex-col py-2 sm:py-4">
       {/* =====================================================================
@@ -240,97 +224,56 @@ export default function HomePage() {
           <p className="mx-auto max-w-3xl text-sm sm:text-base leading-relaxed text-ink-secondary">
             Good wearable validation starts with good decisions. These free tools help your team plan the study, spend wisely, and report what you find.
           </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Link
-              to="/protocol-studio"
-              className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-surface shadow-sm transition-opacity hover:opacity-90"
-            >
-              <span>Plan a study &rarr;</span>
-            </Link>
-
-            <Link
-              to="/academy"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-surface px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink transition-colors"
-            >
-              <span>New to validation? Start the Academy</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={handleCopyPip}
-              className="group inline-flex max-w-full items-center gap-2.5 rounded-xl border border-[#27272a] bg-[#090d16] px-4 py-2.5 font-mono text-xs sm:text-sm text-zinc-300 transition-colors hover:border-zinc-600 cursor-pointer"
-            >
-              <Terminal size={14} className="text-amber-400 shrink-0" />
-              <span className="min-w-0 truncate text-white font-semibold">$ {AGREEKIT_INSTALL_COMMAND}</span>
-              {copiedPip ? (
-                <Check size={14} className="text-emerald-400" />
-              ) : (
-                <Copy size={14} className="text-zinc-500 group-hover:text-zinc-300 transition-colors" />
-              )}
-            </button>
-
-            <a
-              href="https://github.com/ross-wilkinson/open-wearable-validation"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-surface px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink transition-colors"
-            >
-              <span>GitHub</span>
-              <ExternalLink size={13} />
-            </a>
-          </div>
         </div>
 
         <HeroVisualSignpost />
 
-        <nav aria-label="Where is your study?" className="mx-auto w-full max-w-5xl pt-2">
-          <p className="mb-3 text-center font-mono text-[11px] font-bold uppercase tracking-wider text-ink-secondary">Where is your study?</p>
-          <ol className="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+        <nav aria-label="Steps of a validation study" className="mx-auto w-full max-w-5xl pt-2">
+          <ol className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
             <li>
-              <a href="#band-01" className="flex h-full sm:flex-col items-baseline sm:items-start gap-x-3 gap-y-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3.5 py-3 transition-colors hover:border-indigo-400/60">
+              <a href="#band-01" className="flex h-full flex-col items-start gap-0.5 sm:gap-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3 py-2 sm:px-3.5 sm:py-3 transition-colors hover:border-indigo-400/60">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">01 &middot; Learn</span>
                 <span className="text-sm font-semibold text-ink">Validation Academy</span>
                 <span className="hidden sm:block text-xs leading-snug text-ink-secondary">How a study runs, start to finish</span>
               </a>
             </li>
             <li>
-              <a href="#band-02" className="flex h-full sm:flex-col items-baseline sm:items-start gap-x-3 gap-y-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3.5 py-3 transition-colors hover:border-sky-400/60">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">02 &middot; Ground</span>
+              <a href="#band-02" className="flex h-full flex-col items-start gap-0.5 sm:gap-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3 py-2 sm:px-3.5 sm:py-3 transition-colors hover:border-sky-400/60">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">02 &middot; Baseline</span>
                 <span className="text-sm font-semibold text-ink">Health data</span>
                 <span className="hidden sm:block text-xs leading-snug text-ink-secondary">Real population spread</span>
               </a>
             </li>
             <li>
-              <a href="#band-03" className="flex h-full sm:flex-col items-baseline sm:items-start gap-x-3 gap-y-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3.5 py-3 transition-colors hover:border-emerald-400/60">
+              <a href="#band-03" className="flex h-full flex-col items-start gap-0.5 sm:gap-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3 py-2 sm:px-3.5 sm:py-3 transition-colors hover:border-emerald-400/60">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">03 &middot; Reference</span>
                 <span className="text-sm font-semibold text-ink">Reference devices</span>
                 <span className="hidden sm:block text-xs leading-snug text-ink-secondary">What to compare against</span>
               </a>
             </li>
             <li>
-              <a href="#band-04" className="flex h-full sm:flex-col items-baseline sm:items-start gap-x-3 gap-y-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3.5 py-3 transition-colors hover:border-sky-400/60">
+              <a href="#band-04" className="flex h-full flex-col items-start gap-0.5 sm:gap-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3 py-2 sm:px-3.5 sm:py-3 transition-colors hover:border-sky-400/60">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">04 &middot; Size</span>
                 <span className="text-sm font-semibold text-ink">Protocol Studio</span>
                 <span className="hidden sm:block text-xs leading-snug text-ink-secondary">How many people, how long</span>
               </a>
             </li>
             <li>
-              <a href="#band-05" className="flex h-full sm:flex-col items-baseline sm:items-start gap-x-3 gap-y-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3.5 py-3 transition-colors hover:border-emerald-400/60">
+              <a href="#band-05" className="flex h-full flex-col items-start gap-0.5 sm:gap-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3 py-2 sm:px-3.5 sm:py-3 transition-colors hover:border-emerald-400/60">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">05 &middot; Decide</span>
                 <span className="text-sm font-semibold text-ink">Report Studio</span>
                 <span className="hidden sm:block text-xs leading-snug text-ink-secondary">Launch or hold</span>
               </a>
             </li>
             <li>
-              <a href="#band-06" className="flex h-full sm:flex-col items-baseline sm:items-start gap-x-3 gap-y-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3.5 py-3 transition-colors hover:border-rose-400/60">
+              <a href="#band-06" className="flex h-full flex-col items-start gap-0.5 sm:gap-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3 py-2 sm:px-3.5 sm:py-3 transition-colors hover:border-rose-400/60">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">06 &middot; Audit</span>
                 <span className="text-sm font-semibold text-ink">Pitfall Explorer</span>
                 <span className="hidden sm:block text-xs leading-snug text-ink-secondary">Traps in the statistics</span>
               </a>
             </li>
             <li>
-              <a href="#band-07" className="flex h-full sm:flex-col items-baseline sm:items-start gap-x-3 gap-y-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3.5 py-3 transition-colors hover:border-amber-400/60">
+              <a href="#band-07" className="flex h-full flex-col items-start gap-0.5 sm:gap-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3 py-2 sm:px-3.5 sm:py-3 transition-colors hover:border-amber-400/60">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">07 &middot; Automate</span>
                 <span className="text-sm font-semibold text-ink">agreekit</span>
                 <span className="hidden sm:block text-xs leading-snug text-ink-secondary">The same methods in Python</span>
@@ -344,7 +287,7 @@ export default function HomePage() {
           ROW 01 (LEFT FOREGROUND COPY / RIGHT PANORAMIC UNDERLAY): ACADEMY
           Theme Color: INDIGO (Toned-Down Focal Glow + Circular Lifecycle Timeline)
           ===================================================================== */}
-      <div id="band-01" className="group relative flex flex-col lg:flex-row lg:items-center justify-between border-b border-hairline dark:border-[#27272a] py-12 lg:py-0 lg:h-[320px] min-h-[320px] overflow-hidden scroll-mt-20">
+      <div id="band-01" className="group relative flex flex-col lg:flex-row lg:items-center justify-between border-b border-hairline dark:border-[#27272a] py-8 md:py-12 lg:py-0 lg:h-[320px] md:min-h-[320px] overflow-hidden scroll-mt-20">
         <Link to="/academy" aria-label="Open the Validation Academy" className="absolute inset-0 z-[5]" />
         {/* Toned-Down Pure Indigo Focal Backlight */}
         <div
@@ -383,7 +326,7 @@ export default function HomePage() {
 
         {/* Panoramic Borderless Underlay: Circular 8-Stage Product Lifecycle */}
         <div
-          className="relative lg:absolute lg:right-0 lg:inset-y-0 lg:w-[68%] flex items-center mt-8 lg:mt-0 pointer-events-none"
+          className="relative hidden md:flex lg:absolute lg:right-0 lg:inset-y-0 lg:w-[68%] items-center mt-8 lg:mt-0 pointer-events-none"
           style={UNDERLAY_RIGHT_MASK}
         >
           <svg
@@ -522,7 +465,7 @@ export default function HomePage() {
           ROW 06 (LEFT PANORAMIC UNDERLAY / RIGHT FOREGROUND COPY): HEALTH DATA
           Theme Color: SKY / CYAN (Toned-Down Sky/Cyan Focal Glow)
           ===================================================================== */}
-      <div id="band-02" className="group relative flex flex-col lg:flex-row lg:items-center justify-end border-b border-hairline dark:border-[#27272a] py-12 lg:py-0 lg:h-[320px] min-h-[320px] overflow-hidden scroll-mt-20">
+      <div id="band-02" className="group relative flex flex-col lg:flex-row lg:items-center justify-end border-b border-hairline dark:border-[#27272a] py-8 md:py-12 lg:py-0 lg:h-[320px] md:min-h-[320px] overflow-hidden scroll-mt-20">
         <Link to="/health-data-distributions" aria-label="Open the Health Data Catalog" className="absolute inset-0 z-[5]" />
         {/* Toned-Down Pure Sky/Cyan Focal Backlight */}
         <div
@@ -535,7 +478,7 @@ export default function HomePage() {
         />
 
         <div
-          className="relative lg:absolute lg:left-0 lg:inset-y-0 lg:w-[68%] flex items-center order-2 lg:order-1 mt-8 lg:mt-0 pointer-events-none"
+          className="relative hidden md:flex lg:absolute lg:left-0 lg:inset-y-0 lg:w-[68%] items-center order-2 lg:order-1 mt-8 lg:mt-0 pointer-events-none"
           style={UNDERLAY_LEFT_MASK}
         >
           <svg
@@ -624,7 +567,7 @@ export default function HomePage() {
           Theme Color: EMERALD (Toned-Down Emerald Focal Glow)
           ===================================================================== */}
       {REFERENCE_CATALOG_LISTED && (
-      <div id="band-03" className="group relative flex flex-col lg:flex-row lg:items-center justify-between border-b border-hairline dark:border-[#27272a] py-12 lg:py-0 lg:h-[320px] min-h-[320px] overflow-hidden scroll-mt-20">
+      <div id="band-03" className="group relative flex flex-col lg:flex-row lg:items-center justify-between border-b border-hairline dark:border-[#27272a] py-8 md:py-12 lg:py-0 lg:h-[320px] md:min-h-[320px] overflow-hidden scroll-mt-20">
         <Link to="/reference-device-catalog" aria-label="Open the Reference Device Catalog" className="absolute inset-0 z-[5]" />
         {/* Toned-Down Pure Emerald Focal Backlight */}
         <div
@@ -659,26 +602,26 @@ export default function HomePage() {
         </div>
 
         {/* 3 Vertical Borderless Metallic Pillars Filling the Section Height */}
-        <div className="pointer-events-none relative z-10 lg:w-[58%] grid grid-cols-1 sm:grid-cols-3 gap-6 mt-8 lg:mt-0 font-mono text-xs">
-          <div className="h-52 flex flex-col justify-between border-t-2 border-[#fbbf24] bg-[linear-gradient(180deg,rgba(251,191,36,0.18)_0%,transparent_100%)] p-5">
+        <div className="pointer-events-none relative z-10 lg:w-[58%] grid grid-cols-3 gap-2 sm:gap-6 mt-6 sm:mt-8 lg:mt-0 font-mono text-xs">
+          <div className="h-28 sm:h-52 flex flex-col justify-between border-t-2 border-[#fbbf24] bg-[linear-gradient(180deg,rgba(251,191,36,0.18)_0%,transparent_100%)] p-3 sm:p-5">
             <span className="font-bold text-sm text-amber-600 dark:text-[#fbbf24]">GOLD</span>
-            <span className="font-semibold text-base text-ink">12 devices</span>
+            <span className="font-semibold text-sm sm:text-base text-ink">12 devices</span>
             <span className="font-bold text-sm text-amber-600 dark:text-[#fbbf24] drop-shadow-[0_0_6px_rgba(251,191,36,0.35)]">
               Verified
             </span>
           </div>
 
-          <div className="h-52 flex flex-col justify-between border-t-2 border-[#94a3b8] bg-[linear-gradient(180deg,rgba(148,163,184,0.18)_0%,transparent_100%)] p-5">
+          <div className="h-28 sm:h-52 flex flex-col justify-between border-t-2 border-[#94a3b8] bg-[linear-gradient(180deg,rgba(148,163,184,0.18)_0%,transparent_100%)] p-3 sm:p-5">
             <span className="font-bold text-sm text-slate-600 dark:text-[#94a3b8]">SILVER</span>
-            <span className="font-semibold text-base text-ink">17 devices</span>
+            <span className="font-semibold text-sm sm:text-base text-ink">16 devices</span>
             <span className="font-bold text-sm text-slate-700 dark:text-[#cbd5e1] drop-shadow-[0_0_6px_rgba(148,163,184,0.3)]">
               In review
             </span>
           </div>
 
-          <div className="h-52 flex flex-col justify-between border-t-2 border-[#b45309] bg-[linear-gradient(180deg,rgba(180,83,9,0.24)_0%,transparent_100%)] p-5">
+          <div className="h-28 sm:h-52 flex flex-col justify-between border-t-2 border-[#b45309] bg-[linear-gradient(180deg,rgba(180,83,9,0.24)_0%,transparent_100%)] p-3 sm:p-5">
             <span className="font-bold text-sm text-amber-700 dark:text-[#d97706]">BRONZE</span>
-            <span className="font-semibold text-base text-ink">19 devices</span>
+            <span className="font-semibold text-sm sm:text-base text-ink">20 devices</span>
             <span className="font-bold text-sm text-amber-700 dark:text-[#f59e0b] drop-shadow-[0_0_6px_rgba(217,119,6,0.35)]">
               Queued
             </span>
@@ -691,7 +634,7 @@ export default function HomePage() {
           ROW 02 (LEFT PANORAMIC UNDERLAY / RIGHT FOREGROUND COPY): PROTOCOL
           Theme Color: SKY BLUE (Toned-Down Sky Focal Glow + Zero Black Gridlines)
           ===================================================================== */}
-      <div id="band-04" className="group relative flex flex-col lg:flex-row lg:items-center justify-end border-b border-hairline dark:border-[#27272a] py-12 lg:py-0 lg:h-[320px] min-h-[320px] overflow-hidden scroll-mt-20">
+      <div id="band-04" className="group relative flex flex-col lg:flex-row lg:items-center justify-end border-b border-hairline dark:border-[#27272a] py-8 md:py-12 lg:py-0 lg:h-[320px] md:min-h-[320px] overflow-hidden scroll-mt-20">
         <Link to="/protocol-studio" aria-label="Open Protocol Studio" className="absolute inset-0 z-[5]" />
         {/* Toned-Down Pure Sky Focal Backlight */}
         <div
@@ -704,7 +647,7 @@ export default function HomePage() {
         />
 
         <div
-          className="relative lg:absolute lg:left-0 lg:inset-y-0 lg:w-[68%] flex items-center order-2 lg:order-1 mt-8 lg:mt-0 pointer-events-none"
+          className="relative hidden md:flex lg:absolute lg:left-0 lg:inset-y-0 lg:w-[68%] items-center order-2 lg:order-1 mt-8 lg:mt-0 pointer-events-none"
           style={UNDERLAY_LEFT_MASK}
         >
           <svg
@@ -799,7 +742,7 @@ export default function HomePage() {
           ROW 03 (LEFT FOREGROUND COPY / RIGHT PANORAMIC UNDERLAY): REPORT STUDIO
           Theme Color: EMERALD (Alternating GO & NO GO Flashing Quadrants)
           ===================================================================== */}
-      <div id="band-05" className="group relative flex flex-col lg:flex-row lg:items-center justify-between border-b border-hairline dark:border-[#27272a] py-12 lg:py-0 lg:h-[320px] min-h-[320px] overflow-hidden scroll-mt-20">
+      <div id="band-05" className="group relative flex flex-col lg:flex-row lg:items-center justify-between border-b border-hairline dark:border-[#27272a] py-8 md:py-12 lg:py-0 lg:h-[320px] md:min-h-[320px] overflow-hidden scroll-mt-20">
         <Link to="/report-studio/overview" aria-label="Open Report Studio" className="absolute inset-0 z-[5]" />
         {/* Toned-Down Pure Emerald Focal Backlight */}
         <div
@@ -829,7 +772,7 @@ export default function HomePage() {
         </div>
 
         <div
-          className="relative lg:absolute lg:right-0 lg:inset-y-0 lg:w-[68%] flex items-center mt-8 lg:mt-0 pointer-events-none"
+          className="relative hidden md:flex lg:absolute lg:right-0 lg:inset-y-0 lg:w-[68%] items-center mt-8 lg:mt-0 pointer-events-none"
           style={UNDERLAY_RIGHT_MASK}
         >
           <svg
@@ -975,7 +918,7 @@ export default function HomePage() {
           ROW 04 (LEFT PANORAMIC UNDERLAY / RIGHT FOREGROUND COPY): PITFALLS
           Theme Color: ROSE (Toned-Down Rose Focal Glow + Fitted Regression Line)
           ===================================================================== */}
-      <div id="band-06" className="group relative flex flex-col lg:flex-row lg:items-center justify-end border-b border-hairline dark:border-[#27272a] py-12 lg:py-0 lg:h-[320px] min-h-[320px] overflow-hidden scroll-mt-20">
+      <div id="band-06" className="group relative flex flex-col lg:flex-row lg:items-center justify-end border-b border-hairline dark:border-[#27272a] py-8 md:py-12 lg:py-0 lg:h-[320px] md:min-h-[320px] overflow-hidden scroll-mt-20">
         <Link to="/explainers" aria-label="Open the Pitfall Explorer" className="absolute inset-0 z-[5]" />
         {/* Toned-Down Pure Rose Focal Backlight */}
         <div
@@ -988,7 +931,7 @@ export default function HomePage() {
         />
 
         <div
-          className="relative lg:absolute lg:left-0 lg:inset-y-0 lg:w-[68%] flex items-center order-2 lg:order-1 mt-8 lg:mt-0 pointer-events-none"
+          className="relative hidden md:flex lg:absolute lg:left-0 lg:inset-y-0 lg:w-[68%] items-center order-2 lg:order-1 mt-8 lg:mt-0 pointer-events-none"
           style={UNDERLAY_LEFT_MASK}
         >
           <svg
@@ -1080,7 +1023,7 @@ export default function HomePage() {
           ROW 05 (LEFT FOREGROUND COPY / RIGHT PANORAMIC CODE): AGREEKIT
           Theme Color: AMBER (Toned-Down Pure Amber Focal Glow)
           ===================================================================== */}
-      <div id="band-07" className="group relative flex flex-col lg:flex-row lg:items-center justify-between border-b border-hairline dark:border-[#27272a] py-12 lg:py-0 lg:h-[320px] min-h-[320px] overflow-hidden scroll-mt-20">
+      <div id="band-07" className="group relative flex flex-col lg:flex-row lg:items-center justify-between border-b border-hairline dark:border-[#27272a] py-8 md:py-12 lg:py-0 lg:h-[320px] md:min-h-[320px] overflow-hidden scroll-mt-20">
         <Link to="/agreekit" aria-label="Open agreekit" className="absolute inset-0 z-[5]" />
         {/* Toned-Down Pure Amber Focal Backlight */}
         <div
@@ -1109,7 +1052,7 @@ export default function HomePage() {
         </div>
 
         <div
-          className="relative lg:absolute lg:right-0 lg:inset-y-0 lg:w-[62%] flex flex-col justify-center mt-8 lg:mt-0 font-mono text-xs sm:text-sm space-y-3"
+          className="relative hidden md:flex lg:absolute lg:right-0 lg:inset-y-0 lg:w-[62%] flex-col justify-center mt-8 lg:mt-0 font-mono text-xs sm:text-sm space-y-3"
           style={UNDERLAY_RIGHT_MASK}
         >
           <div className="flex items-center justify-between border-b border-hairline dark:border-[#27272a] pb-3 px-8 lg:pl-20">
