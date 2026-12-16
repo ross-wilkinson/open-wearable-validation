@@ -31,9 +31,17 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # The site is served from Vercel at openwearablevalidation.org. GitHub
+      # Pages only serves a redirect there, so old links keep working. The same
+      # page is used as 404.html so deep links redirect too.
+      - name: Assemble the Pages redirect
+        run: |
+          mkdir -p pages-redirect
+          cp .github/pages-redirect/index.html pages-redirect/index.html
+          cp .github/pages-redirect/index.html pages-redirect/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: pages-redirect
 
   # A pull request still runs the full build/lint/test above to validate it; only
   # a push to main actually publishes. Without this guard every PR from a fork
@@ -75,13 +83,7 @@ jobs:
       # difference carrying no numerical content at all.
       - run: python tools/check_fixtures.py
 
-# One-time manual step this workflow cannot do for you:
-#   repo Settings -> Pages -> Source = "GitHub Actions".
-# Without it the artifact upload succeeds and nothing serves the result.
-#
-# The repository must be named `validation-study-designer` to match `base` in
-# vite.config.ts, or that one line needs changing to match the repo name —
-# otherwise every asset 404s on Pages while working fine on localhost.
-#
-# No 404.html copy step is needed: the app uses HashRouter, so a deep link is
-# never sent to the server as a real path in the first place.
+# GitHub Pages serves only a redirect to openwearablevalidation.org (Vercel),
+# which keeps the path, query, and hash. The app itself is still built above to
+# validate it, but that build is not published to Pages. vite.config.ts uses
+# base '/' for Vercel.
