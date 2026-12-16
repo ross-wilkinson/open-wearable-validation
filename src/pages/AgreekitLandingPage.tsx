@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import NextSteps from '../app/study/NextSteps.tsx';
 import { AgreekitLogo } from '../components/brand/AgreekitLogo.tsx';
+import { AGREEKIT_INSTALL_COMMAND } from '../content/agreekit.ts';
 
 const PYTHON_EXAMPLES = [
   {
@@ -98,7 +99,7 @@ export default function AgreekitLandingPage() {
   function copyInstallCmd() {
     if (typeof navigator !== 'undefined' && navigator?.clipboard?.writeText) {
       navigator.clipboard
-        .writeText('pip install agreekit')
+        .writeText(AGREEKIT_INSTALL_COMMAND)
         .then(() => {
           setCopiedInstall(true);
           setTimeout(() => setCopiedInstall(false), 2000);
@@ -146,11 +147,11 @@ export default function AgreekitLandingPage() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <div className="flex items-center gap-2 rounded-xl border border-hairline bg-plane px-3.5 py-2 font-mono text-xs font-semibold text-ink shadow-2xs">
                 <span className="text-series-7 select-none">$</span>
-                <span>pip install agreekit</span>
+                <span className="min-w-0 break-all">{AGREEKIT_INSTALL_COMMAND}</span>
                 <button
                   type="button"
                   onClick={copyInstallCmd}
-                  aria-label="Copy pip install agreekit command"
+                  aria-label="Copy agreekit install command"
                   className="ml-2 text-ink-muted hover:text-ink"
                 >
                   {copiedInstall ? (
