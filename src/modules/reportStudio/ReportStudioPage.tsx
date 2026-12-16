@@ -1240,7 +1240,7 @@ export default function ReportStudioPage() {
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-hairline pb-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-series-1/10 px-2 py-0.5 text-xs font-bold text-series-1">
+                <span className="shrink-0 whitespace-nowrap rounded bg-series-1/10 px-2 py-0.5 text-xs font-bold text-series-1">
                   Vector 1
                 </span>
                 <h2 id="vector1-heading" className="text-lg font-bold tracking-tight text-ink">
@@ -1508,7 +1508,7 @@ export default function ReportStudioPage() {
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-hairline pb-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-series-2/10 px-2 py-0.5 text-xs font-bold text-series-2">
+                <span className="shrink-0 whitespace-nowrap rounded bg-series-2/10 px-2 py-0.5 text-xs font-bold text-series-2">
                   Vector 2
                 </span>
                 <h2 id="vector2-heading" className="text-lg font-bold tracking-tight text-ink">
@@ -1927,7 +1927,7 @@ export default function ReportStudioPage() {
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-hairline pb-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-series-3/10 px-2 py-0.5 text-xs font-bold text-series-3">
+                <span className="shrink-0 whitespace-nowrap rounded bg-series-3/10 px-2 py-0.5 text-xs font-bold text-series-3">
                   Vector 3
                 </span>
                 <h2 id="vector3-heading" className="text-lg font-bold tracking-tight text-ink">
@@ -2114,7 +2114,7 @@ export default function ReportStudioPage() {
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-hairline pb-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-series-4/10 px-2 py-0.5 text-xs font-bold text-series-4">
+                <span className="shrink-0 whitespace-nowrap rounded bg-series-4/10 px-2 py-0.5 text-xs font-bold text-series-4">
                   Vector 4
                 </span>
                 <h2 id="vector4-heading" className="text-lg font-bold tracking-tight text-ink">
@@ -2354,7 +2354,7 @@ export default function ReportStudioPage() {
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-hairline pb-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-rose-600/10 px-2 py-0.5 text-xs font-bold text-rose-600 dark:text-rose-400">
+                <span className="shrink-0 whitespace-nowrap rounded bg-rose-600/10 px-2 py-0.5 text-xs font-bold text-rose-600 dark:text-rose-400">
                   Vector 5
                 </span>
                 <h2 id="vector5-heading" className="text-lg font-bold tracking-tight text-ink">
