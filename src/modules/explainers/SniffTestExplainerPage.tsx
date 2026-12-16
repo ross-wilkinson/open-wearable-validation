@@ -119,7 +119,7 @@ export default function SniffTestExplainerPage() {
                 setSampleSize(5);
                 setNoiseSd(3.0);
               }}
-              className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`whitespace-nowrap rounded px-2.5 py-1 text-xs font-medium transition-colors ${
                 sampleSize === 5 && noiseSd === 3.0
                   ? 'bg-series-1/10 text-series-1 border border-series-1/30'
                   : 'border border-hairline text-ink-secondary hover:bg-ink/5'
@@ -133,7 +133,7 @@ export default function SniffTestExplainerPage() {
                 setSampleSize(30);
                 setNoiseSd(3.0);
               }}
-              className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`whitespace-nowrap rounded px-2.5 py-1 text-xs font-medium transition-colors ${
                 sampleSize === 30
                   ? 'bg-series-1/10 text-series-1 border border-series-1/30'
                   : 'border border-hairline text-ink-secondary hover:bg-ink/5'
@@ -245,7 +245,7 @@ export default function SniffTestExplainerPage() {
               Notice how Prototypes A, B, C, D heavily overlap (statistically indistinguishable), while Prototype E stands completely apart.
             </p>
           </div>
-          <span className="rounded bg-ink/5 px-2 py-0.5 text-xs font-mono text-ink-muted">
+          <span className="shrink-0 whitespace-nowrap rounded bg-ink/5 px-2 py-0.5 text-xs font-mono text-ink-muted">
             SE = {(noiseSd / Math.sqrt(sampleSize)).toFixed(2)} bpm
           </span>
         </div>

@@ -209,7 +209,7 @@ export default function HealthDataLandingPage() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-ink text-base">{metric.name}</span>
-                <span className="rounded bg-series-5/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-series-5">
+                <span className="shrink-0 whitespace-nowrap rounded bg-series-5/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-series-5">
                   Unit: {metric.unit}
                 </span>
               </div>

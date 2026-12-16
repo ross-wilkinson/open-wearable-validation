@@ -199,11 +199,11 @@ export function ValidationMaturityMatrix({
                 : 'border-hairline bg-plane hover:border-series-1/40'
             }`}
           >
-            <div className="flex items-center justify-between w-full">
+            <div className="flex items-center justify-between gap-2 w-full">
               <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 Low Efficiency • Right System
               </span>
-              <span className="rounded-full bg-series-1/15 px-2 py-0.5 text-[10px] font-bold text-series-1">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-series-1/15 px-2 py-0.5 text-[10px] font-bold text-series-1">
                 Quadrant II
               </span>
             </div>
@@ -223,11 +223,11 @@ export function ValidationMaturityMatrix({
                 : 'border-hairline bg-plane hover:border-emerald-500/40'
             }`}
           >
-            <div className="flex items-center justify-between w-full">
+            <div className="flex items-center justify-between gap-2 w-full">
               <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                 High Efficiency • Right System
               </span>
-              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                 Quadrant I • Ideal
               </span>
             </div>
@@ -261,11 +261,11 @@ export function ValidationMaturityMatrix({
                 : 'border-hairline bg-plane hover:border-critical/40'
             }`}
           >
-            <div className="flex items-center justify-between w-full">
+            <div className="flex items-center justify-between gap-2 w-full">
               <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 Low Efficiency • Wrong System
               </span>
-              <span className="rounded-full bg-critical/15 px-2 py-0.5 text-[10px] font-bold text-critical">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-critical/15 px-2 py-0.5 text-[10px] font-bold text-critical">
                 Quadrant III
               </span>
             </div>
@@ -285,11 +285,11 @@ export function ValidationMaturityMatrix({
                 : 'border-hairline bg-plane hover:border-series-2/40'
             }`}
           >
-            <div className="flex items-center justify-between w-full">
+            <div className="flex items-center justify-between gap-2 w-full">
               <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 High Efficiency • Wrong System
               </span>
-              <span className="rounded-full bg-series-2/15 px-2 py-0.5 text-[10px] font-bold text-series-2">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-series-2/15 px-2 py-0.5 text-[10px] font-bold text-series-2">
                 Quadrant IV
               </span>
             </div>
@@ -307,9 +307,9 @@ export function ValidationMaturityMatrix({
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-hairline pb-4">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span
-                className={`rounded-md border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${active.badgeColor}`}
+                className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${active.badgeColor}`}
               >
                 {active.name}
               </span>

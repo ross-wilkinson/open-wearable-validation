@@ -941,7 +941,7 @@ export default function ReportStudioPage() {
               className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-3.5 text-left transition-all hover:border-ink/25 hover:shadow-xs group cursor-pointer"
             >
               <div>
-                <span className="rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
+                <span className="shrink-0 whitespace-nowrap rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
                   Vector 1
                 </span>
                 <h3 className="mt-2 font-bold text-ink transition-colors">
@@ -963,7 +963,7 @@ export default function ReportStudioPage() {
               className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-3.5 text-left transition-all hover:border-ink/25 hover:shadow-xs group cursor-pointer"
             >
               <div>
-                <span className="rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
+                <span className="shrink-0 whitespace-nowrap rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
                   Vector 2
                 </span>
                 <h3 className="mt-2 font-bold text-ink transition-colors">
@@ -985,7 +985,7 @@ export default function ReportStudioPage() {
               className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-3.5 text-left transition-all hover:border-ink/25 hover:shadow-xs group cursor-pointer"
             >
               <div>
-                <span className="rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
+                <span className="shrink-0 whitespace-nowrap rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
                   Vector 3
                 </span>
                 <h3 className="mt-2 font-bold text-ink transition-colors">
@@ -1007,7 +1007,7 @@ export default function ReportStudioPage() {
               className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-3.5 text-left transition-all hover:border-ink/25 hover:shadow-xs group cursor-pointer"
             >
               <div>
-                <span className="rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
+                <span className="shrink-0 whitespace-nowrap rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
                   Vector 4
                 </span>
                 <h3 className="mt-2 font-bold text-ink transition-colors">
@@ -1029,7 +1029,7 @@ export default function ReportStudioPage() {
               className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-3.5 text-left transition-all hover:border-ink/25 hover:shadow-xs group cursor-pointer"
             >
               <div>
-                <span className="rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
+                <span className="shrink-0 whitespace-nowrap rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
                   Vector 5
                 </span>
                 <h3 className="mt-2 font-bold text-ink transition-colors">
@@ -1277,7 +1277,7 @@ export default function ReportStudioPage() {
                     <div className="flex items-center justify-between gap-1">
                       <span className="font-mono text-xs font-bold text-ink-muted">{def.acronym}</span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           def.outlierSensitivity === 'Quadratic (High)'
                             ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
                             : def.outlierSensitivity === 'Linear (Medium)'
@@ -1561,7 +1561,7 @@ export default function ReportStudioPage() {
                 </p>
               </div>
               {ecdfCrossover.crossoverDetected && (
-                <span className="rounded bg-series-2/10 px-2.5 py-1 text-xs font-bold text-series-2 border border-series-2/20">
+                <span className="shrink-0 whitespace-nowrap rounded bg-series-2/10 px-2.5 py-1 text-xs font-bold text-series-2 border border-series-2/20">
                   Crossover @ ±{ecdfCrossover.threshold.toFixed(1)} {currentPreset.unit}
                 </span>
               )}
@@ -1653,11 +1653,11 @@ export default function ReportStudioPage() {
               </div>
 
               {/* Toggle view between all observations and centroids */}
-              <div className="flex items-center gap-1 rounded-lg border border-hairline bg-plane p-1 text-xs">
+              <div className="flex shrink-0 items-center gap-1 rounded-lg border border-hairline bg-plane p-1 text-xs">
                 <button
                   type="button"
                   onClick={() => setBlandAltmanView('all')}
-                  className={`rounded px-2.5 py-1 font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded px-2.5 py-1 font-medium transition-colors ${
                     blandAltmanView === 'all'
                       ? 'bg-surface text-ink shadow-sm'
                       : 'text-ink-secondary hover:text-ink'
@@ -1668,7 +1668,7 @@ export default function ReportStudioPage() {
                 <button
                   type="button"
                   onClick={() => setBlandAltmanView('centroids')}
-                  className={`rounded px-2.5 py-1 font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded px-2.5 py-1 font-medium transition-colors ${
                     blandAltmanView === 'centroids'
                       ? 'bg-surface text-ink shadow-sm'
                       : 'text-ink-secondary hover:text-ink'
@@ -1847,11 +1847,11 @@ export default function ReportStudioPage() {
               {/* Chart 1: Survival of Error */}
               <div className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-4">
                 <div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                       Survival of Error: P(|Error| &gt; x)
                     </h4>
-                    <span className="rounded bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                    <span className="shrink-0 whitespace-nowrap rounded bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
                       Tail Hazard Curve
                     </span>
                   </div>
@@ -1880,11 +1880,11 @@ export default function ReportStudioPage() {
               {/* Chart 2: Cumulative Error Coverage */}
               <div className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-4">
                 <div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                       Cumulative Coverage: P(|Error| &le; x)
                     </h4>
-                    <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="shrink-0 whitespace-nowrap rounded bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                       Error Envelope
                     </span>
                   </div>
@@ -2130,7 +2130,7 @@ export default function ReportStudioPage() {
               <button
                 type="button"
                 onClick={handleCopyLaunchBriefing}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-ink/5"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-ink/5"
               >
                 <Copy size={13} aria-hidden /> Copy Executive Briefing
               </button>
@@ -2175,7 +2175,7 @@ export default function ReportStudioPage() {
                       <span className="font-mono text-ink-muted">
                         ({p.gate1Margin >= 0 ? '+' : ''}{p.gate1Margin.toFixed(2)}, {p.gate2Parity >= 0 ? '+' : ''}{p.gate2Parity.toFixed(2)})
                       </span>
-                      <span className="font-semibold" style={{ color: cl.color }}>
+                      <span className="whitespace-nowrap font-semibold" style={{ color: cl.color }}>
                         {cl.badge}
                       </span>
                     </div>
@@ -2190,11 +2190,11 @@ export default function ReportStudioPage() {
             {/* Interactive SVG 4-Quadrant Plot */}
             <div className="flex flex-col justify-between rounded-xl border border-hairline bg-surface p-4">
               <div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                     Interactive 4-Quadrant Decision Canvas
                   </h3>
-                  <span className="rounded bg-ink/5 px-2 py-0.5 text-[11px] font-mono text-ink-secondary">
+                  <span className="shrink-0 whitespace-nowrap rounded bg-ink/5 px-2 py-0.5 text-[11px] font-mono text-ink-secondary">
                     Point: ({candGate1Margin >= 0 ? '+' : ''}{candGate1Margin.toFixed(2)}, {candGate2Parity >= 0 ? '+' : ''}{candGate2Parity.toFixed(2)})
                   </span>
                 </div>
@@ -2241,21 +2241,21 @@ export default function ReportStudioPage() {
                   />
                 </svg>
 
-                <div className="pointer-events-none absolute inset-0 p-3 flex flex-col justify-between text-[11px] font-semibold">
+                <div className="pointer-events-none absolute inset-0 p-3 flex flex-col justify-between text-[11px] font-semibold leading-tight">
                   <div className="flex justify-between items-start">
                     <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">
-                      Q3: AMBER (QUALITY DEBT)
+                      Q3: AMBER<br />(QUALITY DEBT)
                     </span>
                     <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-700 dark:text-emerald-300">
-                      Q1: GREEN LIGHT (GO)
+                      Q1: GREEN LIGHT<br />(GO)
                     </span>
                   </div>
                   <div className="flex justify-between items-end">
                     <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-rose-700 dark:text-rose-300">
-                      Q4: RED LIGHT (NO-GO)
+                      Q4: RED LIGHT<br />(NO-GO)
                     </span>
                     <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">
-                      Q2: AMBER (PARITY RISK)
+                      Q2: AMBER<br />(PARITY RISK)
                     </span>
                   </div>
                 </div>
@@ -2313,7 +2313,7 @@ export default function ReportStudioPage() {
                     Launch Committee Verdict
                   </span>
                   <span
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold"
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold"
                     style={{ backgroundColor: `${quadrantVerdict.color}20`, color: quadrantVerdict.color }}
                   >
                     {quadrantVerdict.badge}

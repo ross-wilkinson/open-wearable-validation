@@ -104,7 +104,7 @@ export function AstroCalValPage(): JSX.Element {
       <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <Link to="/academy" className="hover:text-slate-900">
+            <Link to="/academy" className="shrink-0 whitespace-nowrap hover:text-slate-900">
               Validation Academy
             </Link>
             <span>/</span>
@@ -160,13 +160,13 @@ export function AstroCalValPage(): JSX.Element {
 
             {/* Test Details & Study Configuration Card */}
             <div className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 p-4 lg:w-[430px]">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
                   Test Details &amp; Study Configuration
                 </span>
                 <Link
                   to="/academy/astro-calval/study-protocol"
-                  className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                  className="shrink-0 whitespace-nowrap text-[11px] font-semibold text-indigo-600 hover:underline"
                 >
                   Full Study Protocol →
                 </Link>
@@ -232,7 +232,7 @@ export function AstroCalValPage(): JSX.Element {
                         <span className="text-sm font-bold text-slate-900">{item.title}</span>
                       </div>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                           selected
                             ? 'bg-slate-900 text-white'
                             : 'bg-slate-200/80 text-slate-700'

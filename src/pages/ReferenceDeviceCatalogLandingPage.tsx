@@ -262,7 +262,7 @@ export default function ReferenceDeviceCatalogLandingPage() {
             <button
               type="button"
               onClick={() => setSelectedFilter('all')}
-              className={`rounded-lg px-2.5 py-1 font-semibold transition-colors ${
+              className={`whitespace-nowrap rounded-lg px-2.5 py-1 font-semibold transition-colors ${
                 selectedFilter === 'all'
                   ? 'bg-surface font-bold text-ink shadow-2xs'
                   : 'text-ink-muted hover:text-ink'
@@ -273,7 +273,7 @@ export default function ReferenceDeviceCatalogLandingPage() {
             <button
               type="button"
               onClick={() => setSelectedFilter('priority')}
-              className={`rounded-lg px-2.5 py-1 font-semibold transition-colors ${
+              className={`whitespace-nowrap rounded-lg px-2.5 py-1 font-semibold transition-colors ${
                 selectedFilter === 'priority'
                   ? 'bg-surface font-bold text-series-1 shadow-2xs'
                   : 'text-ink-muted hover:text-ink'

@@ -144,7 +144,7 @@ export default function TimelinePage() {
           <button
             type="button"
             onClick={addPhase}
-            className="flex items-center justify-center gap-1.5 rounded-md border border-hairline px-2.5 py-1.5 text-sm text-ink-secondary transition-colors hover:bg-ink/5"
+            className="flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-hairline px-2.5 py-1.5 text-sm text-ink-secondary transition-colors hover:bg-ink/5"
           >
             <Plus size={14} aria-hidden /> Add phase
           </button>

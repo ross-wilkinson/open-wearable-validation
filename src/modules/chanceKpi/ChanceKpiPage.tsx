@@ -668,7 +668,7 @@ export default function ChanceKpiPage() {
               your proposed KPI and defensible threshold.
             </p>
           </div>
-          <span className="rounded-full border border-hairline bg-plane px-2.5 py-1 text-xs font-mono text-ink-secondary">
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-hairline bg-plane px-2.5 py-1 text-xs font-mono text-ink-secondary">
             B = 10,000 permutations
           </span>
         </div>
