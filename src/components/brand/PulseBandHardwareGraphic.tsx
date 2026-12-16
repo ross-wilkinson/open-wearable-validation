@@ -23,7 +23,7 @@ export function PulseBandHardwareGraphic({
     <div
       className={`rounded-2xl border border-hairline bg-surface p-5 shadow-sm ${className}`}
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-hairline pb-4">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-hairline pb-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="rounded-md bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300">
@@ -37,11 +37,11 @@ export function PulseBandHardwareGraphic({
         </div>
 
         {mode === 'interactive' && (
-          <div className="flex items-center gap-1.5 self-start sm:self-auto">
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5 self-start md:self-auto">
             <button
               type="button"
               onClick={() => setActiveSubsystem('optical')}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 activeSubsystem === 'optical'
                   ? 'bg-series-3/15 text-series-3 border border-series-3/30'
                   : 'text-ink-secondary hover:bg-ink/5'
@@ -52,7 +52,7 @@ export function PulseBandHardwareGraphic({
             <button
               type="button"
               onClick={() => setActiveSubsystem('imu')}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 activeSubsystem === 'imu'
                   ? 'bg-series-1/15 text-series-1 border border-series-1/30'
                   : 'text-ink-secondary hover:bg-ink/5'
@@ -63,7 +63,7 @@ export function PulseBandHardwareGraphic({
             <button
               type="button"
               onClick={() => setActiveSubsystem('mcu')}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 activeSubsystem === 'mcu'
                   ? 'bg-series-4/15 text-series-4 border border-series-4/30'
                   : 'text-ink-secondary hover:bg-ink/5'
@@ -74,7 +74,7 @@ export function PulseBandHardwareGraphic({
             <button
               type="button"
               onClick={() => setActiveSubsystem('chassis')}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 activeSubsystem === 'chassis'
                   ? 'bg-series-5/15 text-series-5 border border-series-5/30'
                   : 'text-ink-secondary hover:bg-ink/5'

@@ -282,7 +282,7 @@ export default function AgreekitLandingPage() {
           <button
             type="button"
             onClick={copyMcpConfig}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-plane transition-opacity hover:opacity-90 self-start sm:self-auto shadow-2xs"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-plane transition-opacity hover:opacity-90 self-start sm:self-auto shadow-2xs"
           >
             {copiedMcp ? <CheckCircle2 size={14} className="text-emerald-400" /> : <Copy size={14} />}
             <span>{copiedMcp ? 'Config Copied!' : 'Copy MCP Config'}</span>

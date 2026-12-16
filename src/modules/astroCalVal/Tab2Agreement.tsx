@@ -417,11 +417,11 @@ export default function Tab2Agreement({
           {/* View Controls */}
           <div className="flex flex-wrap items-center gap-2">
             {!isH2H && (
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1">
+              <div className="inline-flex max-w-full flex-wrap rounded-lg border border-slate-200 bg-slate-100 p-1">
                 <button
                   type="button"
                   onClick={() => setScaleMode('raw')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                     scaleMode === 'raw'
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -432,7 +432,7 @@ export default function Tab2Agreement({
                 <button
                   type="button"
                   onClick={() => setScaleMode('correlation')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                     scaleMode === 'correlation'
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -443,7 +443,7 @@ export default function Tab2Agreement({
                 <button
                   type="button"
                   onClick={() => setScaleMode('normalized')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                     scaleMode === 'normalized'
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -455,7 +455,7 @@ export default function Tab2Agreement({
             )}
 
             {scaleMode !== 'correlation' && (
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1">
+              <div className="inline-flex max-w-full flex-wrap rounded-lg border border-slate-200 bg-slate-100 p-1">
                 <button
                   type="button"
                   onClick={() => onUAxisModeChange('reference')}

@@ -90,7 +90,7 @@ export default function ExplainersPage() {
                 )}
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-hairline pt-3 text-xs">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 whitespace-nowrap border-t border-hairline pt-3 text-xs">
                 <Link
                   to={route.path}
                   className="inline-flex items-center gap-1 font-semibold text-series-1 hover:underline"

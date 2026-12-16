@@ -269,7 +269,7 @@ export default function AstroPrimersPage(): JSX.Element {
     <div>
       {/* Top Breadcrumb & Navigation */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
-        <div className="flex items-center gap-2 text-xs text-ink-secondary">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap text-xs text-ink-secondary">
           <Link to="/academy" className="hover:text-ink underline underline-offset-4">
             Validation Academy
           </Link>
@@ -428,7 +428,7 @@ export default function AstroPrimersPage(): JSX.Element {
                     </button>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                   {next && (
                     <button
                       type="button"
@@ -440,7 +440,7 @@ export default function AstroPrimersPage(): JSX.Element {
                   )}
                   <Link
                     to="/academy/astro-calval"
-                    className="rounded-md bg-ink px-3.5 py-1.5 text-xs font-semibold text-surface hover:opacity-90"
+                    className="whitespace-nowrap rounded-md bg-ink px-3.5 py-1.5 text-xs font-semibold text-surface hover:opacity-90"
                   >
                     Return to Validation Report
                   </Link>
