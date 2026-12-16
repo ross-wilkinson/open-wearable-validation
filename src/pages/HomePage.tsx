@@ -244,6 +244,7 @@ export default function HomePage() {
                 <span className="hidden sm:block text-xs leading-snug text-ink-secondary">Real population spread</span>
               </a>
             </li>
+            {REFERENCE_CATALOG_LISTED && (
             <li>
               <a href="#band-03" className="flex h-full flex-col items-start gap-0.5 sm:gap-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3 py-2 sm:px-3.5 sm:py-3 transition-colors hover:border-emerald-400/60">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">03 &middot; Reference</span>
@@ -251,6 +252,7 @@ export default function HomePage() {
                 <span className="hidden sm:block text-xs leading-snug text-ink-secondary">What to compare against</span>
               </a>
             </li>
+            )}
             <li>
               <a href="#band-04" className="flex h-full flex-col items-start gap-0.5 sm:gap-1 rounded-xl border border-hairline dark:border-[#27272a] bg-surface/60 px-3 py-2 sm:px-3.5 sm:py-3 transition-colors hover:border-sky-400/60">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">04 &middot; Size</span>
@@ -550,7 +552,7 @@ export default function HomePage() {
             02 &middot; HEALTH DATA CATALOG
           </span>
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-ink transition-colors group-hover:text-sky-500 dark:group-hover:text-sky-400">
-            Ground your protocol in population data
+            Base your protocol on population data
           </h2>
           <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
             Reference normative physiological distributions across age, sex, and skin tone cohorts.

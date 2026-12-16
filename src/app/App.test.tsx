@@ -22,7 +22,7 @@ describe('App shell', () => {
       'Avoid costly statistical pitfalls',
       'The Validation Academy: Learn wearable validation hands-on',
       'Execute agreement analyses in Python',
-      'Ground your protocol in population data',
+      'Base your protocol on population data',
       ...(REFERENCE_CATALOG_LISTED ? ['Evaluate clinical reference standards'] : []),
     ];
     for (const title of tileHeadings) {
