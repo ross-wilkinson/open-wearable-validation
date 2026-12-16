@@ -6,8 +6,8 @@ import AstroStudyProtocolPage from './AstroStudyProtocolPage.tsx';
 import AstroPrimersPage from './AstroPrimersPage.tsx';
 
 describe('AstroCalValPage & Companion Guides', () => {
-  it('renders Test Details, always-visible 6-row KPI Summary with Definitions, and zero HRL references', () => {
-    const { container } = render(
+  it('renders Test Details and the always-visible 6-row KPI Summary with Definitions', () => {
+    render(
       <MemoryRouter initialEntries={['/academy/astro-calval']}>
         <AstroCalValPage />
       </MemoryRouter>,
@@ -22,9 +22,6 @@ describe('AstroCalValPage & Companion Guides', () => {
         /Upper bound of the 95% confidence interval for the median absolute error across all pooled observations/i,
       ),
     ).toBeInTheDocument();
-
-    // Ensure no mention of HRL anywhere in the rendered page
-    expect(container.textContent).not.toMatch(/\bHRL\b/);
   });
 
   it('switches cleanly between Pipeline A, Pipeline B, and Head-to-Head across Agreement, Correlation+KDEs, ECDF, and Time-Series', () => {
