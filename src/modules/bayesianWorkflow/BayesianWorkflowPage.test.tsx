@@ -6,6 +6,8 @@ import { BAYESIAN_FIXTURE } from './bayesianWorkflowData.ts';
 import {
   AGREEKIT_BAYES_INSTALL_COMMAND,
   AGREEKIT_BAYES_REPORT_URL,
+  AGREEKIT_BIDMC_REPORT_URL,
+  AGREEKIT_SMALL_N_REPORT_URL,
 } from '../../content/agreekit.ts';
 
 describe('BayesianWorkflowPage', () => {
@@ -72,16 +74,34 @@ describe('BayesianWorkflowPage', () => {
     ).toBeInTheDocument();
 
     const images = screen.getAllByRole('img');
-    expect(images).toHaveLength(3);
+    expect(images).toHaveLength(6);
     const srcs = images.map((img) => img.getAttribute('src'));
     expect(srcs).toEqual([
       '/images/bayesian-workflow/loa_comparison.png',
       '/images/bayesian-workflow/normal_pit_ecdf.png',
       '/images/bayesian-workflow/normal_psense.png',
+      '/images/bayesian-workflow/small_n_coverage.png',
+      '/images/bayesian-workflow/bidmc_overlay.png',
+      '/images/bayesian-workflow/bidmc_model_comparison.png',
     ]);
     for (const img of images) {
       expect(img.getAttribute('alt')?.trim().length).toBeGreaterThan(10);
     }
+
+    expect(
+      screen.getByRole('heading', {
+        name: /further evidence: small-n coverage & real wearable artifacts/i,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/73\.2%/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/ΔELPD_LOO = \+1,068\.7 ± 116\.0/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/ν = 1\.46 \[1\.32, 1\.60\]/)).toBeInTheDocument();
+
+    const smallNLink = screen.getByRole('link', { name: /read small-n coverage report/i });
+    expect(smallNLink).toHaveAttribute('href', AGREEKIT_SMALL_N_REPORT_URL);
+
+    const bidmcLink = screen.getByRole('link', { name: /read bidmc case study report/i });
+    expect(bidmcLink).toHaveAttribute('href', AGREEKIT_BIDMC_REPORT_URL);
 
     expect(screen.getByText(AGREEKIT_BAYES_INSTALL_COMMAND)).toBeInTheDocument();
     expect(screen.getByText(/fit_bayesian_bland_altman\(/)).toBeInTheDocument();

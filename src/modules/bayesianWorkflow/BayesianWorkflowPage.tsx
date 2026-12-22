@@ -13,7 +13,9 @@ import NextSteps from '../../app/study/NextSteps.tsx';
 import {
   AGREEKIT_BAYES_INSTALL_COMMAND,
   AGREEKIT_BAYES_REPORT_URL,
+  AGREEKIT_BIDMC_REPORT_URL,
   AGREEKIT_REPO_URL,
+  AGREEKIT_SMALL_N_REPORT_URL,
 } from '../../content/agreekit.ts';
 import { BLAND_ALTMAN_2007 } from '../../content/citations.ts';
 import {
@@ -616,6 +618,167 @@ export function BayesianWorkflowPage(): JSX.Element {
               <span className="font-mono text-xs">LoA</span>, and{' '}
               <span className="font-mono text-xs">ICC</span> spread apart — the direct signature of
               only {dataset.n_subjects} subjects informing between-subject variance.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* Further Evidence: Small-N Coverage & Real Wearable Artifacts */}
+      <section className="space-y-5">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+            Further Evidence: Small-N Coverage &amp; Real Wearable Artifacts
+          </h2>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Stress-testing hierarchical Bayes beyond Table 1: a Monte Carlo coverage audit across
+            small sample sizes and a clinical PPG validation benchmark on PhysioNet{' '}
+            <code className="font-mono text-xs">BIDMC</code>.
+          </p>
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-2">
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-hairline bg-surface p-6">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-md bg-series-1/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-series-1">
+                  Case Study 1 · Simulation
+                </span>
+                <span className="text-xs text-ink-muted">R = 400/N · BA 2007 DGP</span>
+              </div>
+              <h3 className="text-lg font-bold leading-snug text-ink">
+                Small-N Coverage Audit (N = 8–40)
+              </h3>
+              <p className="text-sm leading-relaxed text-ink-secondary">
+                Percentile cluster bootstrap under-covers systematically at small subject counts,
+                collapsing to{' '}
+                <strong className="tabular text-ink">73.2%</strong> (
+                <span className="font-mono text-xs">σ_between</span>) and{' '}
+                <strong className="tabular text-ink">76.0%–77.5%</strong> (
+                <span className="font-mono text-xs">LoA</span>) at{' '}
+                <span className="tabular font-mono text-xs">N = 8</span>,{' '}
+                <strong className="tabular text-ink">79.2%</strong> (
+                <span className="font-mono text-xs">σ_total</span>) at{' '}
+                <span className="tabular font-mono text-xs">N = 12</span>, and{' '}
+                <strong className="tabular text-ink">88.8%</strong> even at{' '}
+                <span className="tabular font-mono text-xs">N = 40</span>. In contrast,{' '}
+                <strong className="text-ink">Hierarchical Bayes (95% ETI)</strong> achieves{' '}
+                <strong className="tabular text-ink">93.0–95.5%</strong> nominal coverage across{' '}
+                <span className="tabular font-mono text-xs">N = 12–40</span> and is{' '}
+                <strong className="tabular text-ink">24–28% narrower</strong> than{' '}
+                <code className="font-mono text-xs">BA2007 + Carkeet(J)</code> at{' '}
+                <span className="tabular font-mono text-xs">N = 8</span>.
+              </p>
+            </div>
+
+            <div>
+              <a
+                href={AGREEKIT_SMALL_N_REPORT_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-plane px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-series-1/50 hover:text-ink"
+              >
+                <span>Read Small-N Coverage Report</span>
+                <ExternalLink size={12} aria-hidden />
+              </a>
+            </div>
+          </article>
+
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-hairline bg-surface p-6">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-md bg-series-2/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-series-2">
+                  Case Studies 2–3 · Clinical PPG
+                </span>
+                <span className="text-xs text-ink-muted">53 subjects · PULSE − HR</span>
+              </div>
+              <h3 className="text-lg font-bold leading-snug text-ink">
+                PhysioNet BIDMC Real Wearable Artifacts
+              </h3>
+              <p className="text-sm leading-relaxed text-ink-secondary">
+                On real motion/arrhythmia PPG errors, <strong className="text-ink">Student-t</strong>{' '}
+                crushes <strong className="text-ink">Normal</strong> by{' '}
+                <strong className="tabular text-ink">ΔELPD_LOO = +1,068.7 ± 116.0</strong> and
+                drops <span className="font-mono text-xs">LOO-PIT max |ΔECDF|</span>{' '}
+                <strong className="tabular text-ink">4.8×</strong> (
+                <span className="tabular font-mono text-xs">0.212 → 0.044</span> for Location-Scale).
+                It learns{' '}
+                <strong className="tabular font-mono text-xs text-ink">
+                  ν = 1.46 [1.32, 1.60]
+                </strong>{' '}
+                (infinite variance — report predictive quantiles, not{' '}
+                <span className="font-mono text-xs">± 1.96σ</span>!) and detects real
+                heteroscedasticity (
+                <span className="tabular font-mono text-xs font-semibold text-ink">
+                  P(b &lt; 0) = 0.9968
+                </span>
+                ).
+              </p>
+            </div>
+
+            <div>
+              <a
+                href={AGREEKIT_BIDMC_REPORT_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-plane px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-series-2/50 hover:text-ink"
+              >
+                <span>Read BIDMC Case Study Report</span>
+                <ExternalLink size={12} aria-hidden />
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <figure className="overflow-hidden rounded-3xl border border-hairline bg-surface p-4 sm:p-6 space-y-3">
+          <div className="rounded-2xl border border-hairline bg-white p-3 sm:p-4">
+            <img
+              src="/images/bayesian-workflow/small_n_coverage.png"
+              alt="Empirical 95% coverage and mean interval width across N = 8, 12, 20, and 40 subjects comparing Cluster Bootstrap, Bayes Normal ETI and HDI, BA2007 plus Carkeet, and naive unclustered estimates"
+              className="mx-auto block h-auto w-full max-w-4xl"
+            />
+          </div>
+          <figcaption className="text-sm leading-relaxed text-ink-secondary">
+            <strong className="text-ink">Small-N coverage audit (R = 400/N):</strong> Cluster
+            bootstrap coverage drops steeply below nominal at small N (73.2% for{' '}
+            <span className="font-mono text-xs">σ_between</span> at N = 8; 88.8% for{' '}
+            <span className="font-mono text-xs">σ_total</span> at N = 40), whereas Hierarchical
+            Bayes (95% ETI) stays at 93.0–95.5% for N = 12–40 while cutting interval width 24–28% vs.{' '}
+            <code className="font-mono text-xs">BA2007 + Carkeet(J)</code> at N = 8.
+          </figcaption>
+        </figure>
+
+        <div className="grid gap-5 lg:grid-cols-2">
+          <figure className="flex flex-col gap-3 overflow-hidden rounded-3xl border border-hairline bg-surface p-4 sm:p-6">
+            <div className="flex flex-1 items-center rounded-2xl border border-hairline bg-white p-3">
+              <img
+                src="/images/bayesian-workflow/bidmc_overlay.png"
+                alt="Bland-Altman overlay of 1,740 PULSE minus HR pairs across 53 BIDMC subjects highlighting extreme artifact subjects 39, 41, and 45 alongside Normal LoA, non-parametric quantiles, and Location-Scale Student-t predictive bands"
+                className="mx-auto block h-auto w-full"
+              />
+            </div>
+            <figcaption className="text-sm leading-relaxed text-ink-secondary">
+              <strong className="text-ink">BIDMC Bland–Altman overlay (53 subjects):</strong>{' '}
+              Three subjects with motion/arrhythmia artifacts pull Frequentist Normal LoA outward,
+              while Location-Scale Student-t models heavy tails (ν = 1.46) and decreasing variance
+              at higher heart rates (<span className="font-mono text-xs">P(b &lt; 0) = 0.9968</span>).
+            </figcaption>
+          </figure>
+
+          <figure className="flex flex-col gap-3 overflow-hidden rounded-3xl border border-hairline bg-surface p-4 sm:p-6">
+            <div className="flex flex-1 items-center rounded-2xl border border-hairline bg-white p-3">
+              <img
+                src="/images/bayesian-workflow/bidmc_model_comparison.png"
+                alt="PSIS-LOO ELPD comparison and LOO-PIT delta ECDF calibration curves on BIDMC comparing Normal, homoscedastic Student-t, and Location-Scale Student-t models"
+                className="mx-auto block h-auto w-full"
+              />
+            </div>
+            <figcaption className="text-sm leading-relaxed text-ink-secondary">
+              <strong className="text-ink">BIDMC model comparison &amp; LOO-PIT:</strong> Student-t
+              improves out-of-sample fit by{' '}
+              <span className="tabular font-mono text-xs">ΔELPD_LOO = +1,068.7 ± 116.0</span> and
+              cuts <span className="font-mono text-xs">max |ΔECDF|</span> 4.8× from{' '}
+              <span className="tabular font-mono text-xs">0.212</span> (Normal) to{' '}
+              <span className="tabular font-mono text-xs">0.044</span> (Location-Scale Student-t).
             </figcaption>
           </figure>
         </div>
