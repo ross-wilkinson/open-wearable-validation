@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithStudy } from '../test/renderWithStudy.tsx';
 import AgreekitLandingPage from './AgreekitLandingPage.tsx';
-import { AGREEKIT_INSTALL_COMMAND } from '../content/agreekit.ts';
+import { AGREEKIT_BAYES_INSTALL_COMMAND, AGREEKIT_INSTALL_COMMAND } from '../content/agreekit.ts';
 
 describe('AgreekitLandingPage', () => {
   it('renders hero title, install command, and DuckDB badge', () => {
@@ -56,5 +56,13 @@ describe('AgreekitLandingPage', () => {
     const githubLink = screen.getByRole('link', { name: /view on github/i });
     expect(githubLink).toHaveAttribute('href', 'https://github.com/ross-wilkinson/agreekit');
     expect(githubLink).toHaveAttribute('target', '_blank');
+  });
+
+  it('renders the agreekit[bayes] cross-link card pointing to the Academy case study', () => {
+    renderWithStudy(<AgreekitLandingPage />);
+
+    expect(screen.getByText(AGREEKIT_BAYES_INSTALL_COMMAND)).toBeInTheDocument();
+    const caseStudyLink = screen.getByRole('link', { name: /read bayesian case study/i });
+    expect(caseStudyLink).toHaveAttribute('href', '/academy/bayesian-workflow');
   });
 });

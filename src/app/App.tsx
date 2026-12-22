@@ -37,6 +37,9 @@ const AstroStudyProtocolPage = lazy(
   () => import('../modules/astroCalVal/AstroStudyProtocolPage.tsx'),
 );
 const AstroPrimersPage = lazy(() => import('../modules/astroCalVal/AstroPrimersPage.tsx'));
+const BayesianWorkflowPage = lazy(
+  () => import('../modules/bayesianWorkflow/BayesianWorkflowPage.tsx'),
+);
 
 /**
  * BrowserRouter for clean URLs and client-side deep linking.
@@ -107,6 +110,14 @@ export default function App() {
                 element={
                   <Suspense fallback={null}>
                     <AstroPrimersPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/academy/bayesian-workflow"
+                element={
+                  <Suspense fallback={null}>
+                    <BayesianWorkflowPage />
                   </Suspense>
                 }
               />

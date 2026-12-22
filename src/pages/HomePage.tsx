@@ -323,6 +323,7 @@ export default function HomePage() {
           <div className="flex flex-wrap gap-2 pt-1">
             <Link to="/academy" className="pointer-events-auto relative z-20 inline-flex items-center rounded-full border border-hairline dark:border-[#27272a] bg-surface/80 px-3.5 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:text-ink hover:border-indigo-400/60">8 modules</Link>
             <Link to="/academy/astro-calval" className="pointer-events-auto relative z-20 inline-flex items-center rounded-full border border-hairline dark:border-[#27272a] bg-surface/80 px-3.5 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:text-ink hover:border-indigo-400/60">Astro Cal/Val case study</Link>
+            <Link to="/academy/bayesian-workflow" className="pointer-events-auto relative z-20 inline-flex items-center rounded-full border border-hairline dark:border-[#27272a] bg-surface/80 px-3.5 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:text-ink hover:border-indigo-400/60">Bayesian BA case study</Link>
           </div>
         </div>
 

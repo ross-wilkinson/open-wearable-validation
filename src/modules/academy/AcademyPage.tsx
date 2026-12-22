@@ -240,6 +240,12 @@ export default function AcademyPage() {
       <NextSteps
         steps={[
           {
+            to: '/academy/bayesian-workflow',
+            title: 'Case Study: Bayesian Repeated-Measures Bland–Altman',
+            description:
+              'See what N = 12 subjects really tells you (and doesn’t) about Limits of Agreement uncertainty, LOO-PIT calibration, and prior sensitivity.',
+          },
+          {
             to: '/academy/astro-calval',
             title: 'Cross-Domain Case Study: Astronomy Cal/Val Report',
             description:

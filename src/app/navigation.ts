@@ -181,6 +181,16 @@ export const CASE_STUDY_ROUTES: ModuleRoute[] = [
     status: 'ready',
     inNav: false,
   },
+  {
+    path: '/academy/bayesian-workflow',
+    label: 'Bayesian BA',
+    title: 'Bayesian Repeated-Measures Bland–Altman',
+    method: 'Hierarchical Normal & Student-t MCMC, LOO-PIT & power-scaling sensitivity',
+    blurb:
+      'Bland & Altman (2007) refitted with agreekit[bayes]: see why N = 12 subjects yields wider Limits of Agreement uncertainty and which variance components are driven by data versus priors.',
+    status: 'ready',
+    inNav: false,
+  },
 ];
 
 export interface PlatformPillar {

@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  ArrowRight,
   Bot,
   CheckCircle2,
   Code2,
@@ -11,7 +13,12 @@ import {
 } from 'lucide-react';
 import NextSteps from '../app/study/NextSteps.tsx';
 import { AgreekitLogo } from '../components/brand/AgreekitLogo.tsx';
-import { AGREEKIT_INSTALL_COMMAND } from '../content/agreekit.ts';
+import {
+  AGREEKIT_BAYES_INSTALL_COMMAND,
+  AGREEKIT_BAYES_REPORT_URL,
+  AGREEKIT_INSTALL_COMMAND,
+  AGREEKIT_REPO_URL,
+} from '../content/agreekit.ts';
 
 const PYTHON_EXAMPLES = [
   {
@@ -92,6 +99,7 @@ const MCP_SERVER_CONFIG = `{
 export default function AgreekitLandingPage() {
   const [activeTab, setActiveTab] = useState<string>('heart-rate');
   const [copiedInstall, setCopiedInstall] = useState(false);
+  const [copiedBayesInstall, setCopiedBayesInstall] = useState(false);
   const [copiedMcp, setCopiedMcp] = useState(false);
 
   const currentSnippet = PYTHON_EXAMPLES.find((e) => e.id === activeTab) ?? PYTHON_EXAMPLES[0]!;
@@ -103,6 +111,18 @@ export default function AgreekitLandingPage() {
         .then(() => {
           setCopiedInstall(true);
           setTimeout(() => setCopiedInstall(false), 2000);
+        })
+        .catch(() => {});
+    }
+  }
+
+  function copyBayesInstallCmd() {
+    if (typeof navigator !== 'undefined' && navigator?.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(AGREEKIT_BAYES_INSTALL_COMMAND)
+        .then(() => {
+          setCopiedBayesInstall(true);
+          setTimeout(() => setCopiedBayesInstall(false), 2000);
         })
         .catch(() => {});
     }
@@ -163,7 +183,7 @@ export default function AgreekitLandingPage() {
               </div>
 
               <a
-                href="https://github.com/ross-wilkinson/agreekit"
+                href={AGREEKIT_REPO_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-plane shadow-sm transition-opacity hover:opacity-90"
@@ -261,6 +281,63 @@ export default function AgreekitLandingPage() {
           <pre className="p-4 overflow-x-auto font-mono text-xs leading-relaxed text-ink-secondary">
             {currentSnippet.code}
           </pre>
+        </div>
+      </section>
+
+      {/* Optional Bayesian Extension Cross-Link Card */}
+      <section className="rounded-3xl border border-hairline bg-surface p-6 sm:p-8 shadow-sm">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-md bg-series-7/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-series-7">
+                OPTIONAL EXTRA · agreekit[bayes]
+              </span>
+              <span className="text-xs text-ink-muted">PyMC + nutpie + ArviZ (lazy-imported)</span>
+            </div>
+            <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+              Bayesian Repeated-Measures Bland–Altman
+            </h2>
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              Quantify full posterior uncertainty in between-subject variance, ICC, and 95% Limits
+              of Agreement at small subject counts — with zero MCMC import overhead in core{' '}
+              <code className="font-mono text-xs text-ink">agreekit</code>.
+            </p>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-hairline bg-plane px-3.5 py-2 font-mono text-xs font-semibold text-ink">
+              <span className="text-series-7 select-none">$</span>
+              <span>{AGREEKIT_BAYES_INSTALL_COMMAND}</span>
+              <button
+                type="button"
+                onClick={copyBayesInstallCmd}
+                aria-label="Copy agreekit bayes install command"
+                className="ml-1 text-ink-muted hover:text-ink"
+              >
+                {copiedBayesInstall ? (
+                  <CheckCircle2 size={14} className="text-emerald-500" aria-hidden />
+                ) : (
+                  <Copy size={14} aria-hidden />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
+            <Link
+              to="/academy/bayesian-workflow"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-plane shadow-sm transition-opacity hover:opacity-90"
+            >
+              <span>Read Bayesian Case Study</span>
+              <ArrowRight size={14} aria-hidden />
+            </Link>
+            <a
+              href={AGREEKIT_BAYES_REPORT_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-hairline bg-plane px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-ink/5"
+            >
+              <span>Full Workflow Report</span>
+              <ExternalLink size={14} aria-hidden />
+            </a>
+          </div>
         </div>
       </section>
 
