@@ -17,6 +17,10 @@ import MethodsText from '../../components/common/MethodsText.tsx';
 import NumberField from '../../components/common/NumberField.tsx';
 import SelectField from '../../components/common/SelectField.tsx';
 import ChartLegend from '../../components/common/ChartLegend.tsx';
+import {
+  HeavyTailLoACallout,
+  SmallNBootstrapCallout,
+} from '../../components/common/DiagnosticRiskCallouts.tsx';
 import { BLAND_ALTMAN_1986, CHOW_2007 } from '../../content/citations.ts';
 import NextSteps from '../../app/study/NextSteps.tsx';
 import { useStudy } from '../../app/study/StudyContext.tsx';
@@ -275,6 +279,8 @@ export default function AgreementPage() {
             </p>
           )}
         </div>
+        {result.n !== null && <SmallNBootstrapCallout n={result.n} className="mt-3" />}
+        <HeavyTailLoACallout className="mt-3" />
       </section>
 
       <section className="rounded-xl border border-hairline bg-surface p-5">

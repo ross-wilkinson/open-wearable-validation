@@ -17,6 +17,7 @@ import SelectField from '../../components/common/SelectField.tsx';
 import ChartLegend from '../../components/common/ChartLegend.tsx';
 import DataTable from '../../components/common/DataTable.tsx';
 import type { TableColumn } from '../../components/common/DataTable.tsx';
+import { SmallNBootstrapCallout } from '../../components/common/DiagnosticRiskCallouts.tsx';
 import NextSteps from '../../app/study/NextSteps.tsx';
 import { useStudy } from '../../app/study/StudyContext.tsx';
 import { AXIS_LABEL, AXIS_TICK, CHART, seriesColor } from '../../styles/chartTheme.ts';
@@ -568,6 +569,8 @@ export default function RepeatedMeasuresPage() {
             </div>
           </div>
         )}
+
+        <SmallNBootstrapCallout n={m} symbol="m" />
 
         {/* Target Sizing Solution */}
         <div className="rounded-xl border border-hairline bg-surface p-5">

@@ -34,6 +34,7 @@ import NumberField from '../../components/common/NumberField.tsx';
 import SelectField from '../../components/common/SelectField.tsx';
 import DataTable from '../../components/common/DataTable.tsx';
 import type { TableColumn } from '../../components/common/DataTable.tsx';
+import { HeavyTailLoACallout } from '../../components/common/DiagnosticRiskCallouts.tsx';
 import NextSteps from '../../app/study/NextSteps.tsx';
 import { AXIS_LABEL, AXIS_TICK, CHART, seriesColor } from '../../styles/chartTheme.ts';
 import { BLAND_ALTMAN_1986, BLAND_ALTMAN_2007, ZOU_2013 } from '../../content/citations.ts';
@@ -1678,6 +1679,8 @@ export default function ReportStudioPage() {
                 </button>
               </div>
             </div>
+
+            <HeavyTailLoACallout />
 
             <div className="rounded-xl border border-hairline bg-surface p-4">
               <div className="h-80 w-full">

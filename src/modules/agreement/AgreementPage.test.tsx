@@ -93,4 +93,41 @@ describe('AgreementPage', () => {
     expect(screen.getByText('PROTOCOL STUDIO')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /report studio: launch gates/i })).toBeInTheDocument();
   });
+
+  it('shows the heavy-tail LoA check and toggles the small-N caution dynamically at N < 30', () => {
+    renderWithStudy(<AgreementPage />);
+
+    // Heavy-tail reminder is always visible near the LoA sizing result
+    const heavyTailNote = screen.getByRole('note', {
+      name: /heavy-tail and artifact diagnostic check/i,
+    });
+    expect(heavyTailNote).toBeInTheDocument();
+    expect(heavyTailNote).toHaveTextContent(/BIDMC/);
+    expect(heavyTailNote).toHaveTextContent(/ν = 1\.46/);
+    expect(heavyTailNote).toHaveTextContent(/ΔELPD = \+1,069/);
+    expect(screen.getByRole('link', { name: /bayesian workflow/i })).toHaveAttribute(
+      'href',
+      '/academy/bayesian-workflow',
+    );
+
+    // Default threshold (15/54) yields N >= 30 -> small-N caution hidden
+    expect(
+      screen.queryByRole('note', { name: /small-sample cluster bootstrap caution/i }),
+    ).not.toBeInTheDocument();
+
+    // Widening threshold to 1.0 SD drops required N below 30 -> small-N caution appears
+    const thresholdInput = screen.getByLabelText(/accuracy threshold/i);
+    fireEvent.change(thresholdInput, { target: { value: '1' } });
+
+    const smallNNote = screen.getByRole('note', {
+      name: /small-sample cluster bootstrap caution/i,
+    });
+    expect(smallNNote).toBeInTheDocument();
+    expect(smallNNote).toHaveTextContent(/73–86%/);
+    const links = screen.getAllByRole('link', { name: /bayesian workflow/i });
+    expect(links.length).toBeGreaterThanOrEqual(2);
+    for (const link of links) {
+      expect(link).toHaveAttribute('href', '/academy/bayesian-workflow');
+    }
+  });
 });

@@ -111,4 +111,39 @@ describe('RepeatedMeasuresPage', () => {
       screen.getByText(/bland jm, altman dg\. agreement between methods/i),
     ).toBeInTheDocument();
   });
+
+  it('shows the small-N cluster bootstrap caution below 30 subjects and hides it at N >= 30', async () => {
+    const user = userEvent.setup();
+    renderWithStudy(<RepeatedMeasuresPage />);
+
+    // Default SpO2 preset has m = 24 (< 30)
+    const callout = screen.getByRole('note', {
+      name: /small-sample cluster bootstrap caution/i,
+    });
+    expect(callout).toBeInTheDocument();
+    expect(callout).toHaveTextContent(/73–86%/);
+    expect(callout).toHaveTextContent(/agreekit\[bayes\]/);
+    const link = screen.getByRole('link', { name: /bayesian workflow/i });
+    expect(link).toHaveAttribute('href', '/academy/bayesian-workflow');
+
+    // Switching to Blood Pressure preset sets m = 85 (>= 30) -> callout hides
+    await user.click(screen.getByRole('button', { name: /non-invasive blood pressure/i }));
+    expect(
+      screen.queryByRole('note', { name: /small-sample cluster bootstrap caution/i }),
+    ).not.toBeInTheDocument();
+
+    // Setting exact boundary m = 30 stays hidden; m = 29 shows it again
+    const participantsInput = screen.getByLabelText(/participants \(m\)/i);
+    await user.clear(participantsInput);
+    await user.type(participantsInput, '30');
+    expect(
+      screen.queryByRole('note', { name: /small-sample cluster bootstrap caution/i }),
+    ).not.toBeInTheDocument();
+
+    await user.clear(participantsInput);
+    await user.type(participantsInput, '29');
+    expect(
+      screen.getByRole('note', { name: /small-sample cluster bootstrap caution/i }),
+    ).toBeInTheDocument();
+  });
 });

@@ -476,5 +476,19 @@ describe('ReportStudioPage', () => {
       screen.queryByRole('heading', { name: /validation reporting focus areas/i }),
     ).not.toBeInTheDocument();
   });
+
+  it('shows the heavy-tail LoA diagnostic check linking to Bayesian Workflow', () => {
+    renderWithStudy(<ReportStudioPage />);
+
+    const heavyTailNote = screen.getByRole('note', {
+      name: /heavy-tail and artifact diagnostic check/i,
+    });
+    expect(heavyTailNote).toBeInTheDocument();
+    expect(heavyTailNote).toHaveTextContent(/BIDMC/);
+    expect(screen.getByRole('link', { name: /bayesian workflow/i })).toHaveAttribute(
+      'href',
+      '/academy/bayesian-workflow',
+    );
+  });
 });
 
